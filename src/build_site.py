@@ -19,20 +19,38 @@ body=f'''<main><section class="band mapsec"><div class="wrap">
 <p class="crumb"><a href="sophiesworld.html#system">← Back to the explorer</a></p>
 <h1 style="margin-bottom:10px">Sophie's World, the full map</h1>
 <p class="lead" style="max-width:76ch">All {len(sm.S.N)} parts and {len(sm.S.E)} connections on one sheet, laid out by where each part runs. Select a part to open it in the explorer, or point at a line to read what it carries.</p>
-<div class="btns maptools"><a class="btn p" href="sophiesworld-map.svg" download>Download the map (SVG)</a><button type="button" class="btn" id="mapfit" aria-pressed="false">Fit to screen</button><button type="button" class="btn" onclick="window.print()">Print it</button></div>
+<div class="btns maptools"><a class="btn p" href="sophiesworld-map.svg" download>Download the map (SVG)</a><button type="button" class="btn" onclick="window.print()">Print it</button></div>
+<div class="mapzoom" role="group" aria-label="Zoom"><button type="button" class="btn" id="zout" aria-label="Zoom out">−</button><output id="zval" aria-live="polite">100%</output><button type="button" class="btn" id="zin" aria-label="Zoom in">+</button><button type="button" class="btn" id="zfit">Fit</button><button type="button" class="btn" id="z100">Actual size</button></div>
 <style>{sg.CSS}{sm.CSS}
-.mapscroll{{overflow-x:auto;border:1px solid var(--line);background:var(--nbg);margin-top:18px}}
-.mapscroll .smap{{width:2400px;max-width:none;height:auto}}
-.mapscroll.fit .smap{{width:100%}}
-.maptools .btn[aria-pressed="true"]{{background:var(--soft)}}
-.maptools button.btn{{font:inherit;font-weight:600;cursor:pointer}}
+.mapscroll{{overflow:auto;max-height:80vh;border:1px solid var(--line);background:var(--nbg);margin-top:10px;cursor:grab;overscroll-behavior:contain}}
+.mapscroll.drag{{cursor:grabbing;user-select:none}}
+.mapscroll .smap{{width:2400px;max-width:none;height:auto;user-select:none;-webkit-user-select:none}}
+.maptools button.btn,.mapzoom button.btn{{font:inherit;font-weight:600;cursor:pointer}}
+.mapzoom{{position:sticky;top:64px;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:18px;padding:8px 0;background:var(--bg)}}
+.mapzoom #zout,.mapzoom #zin{{min-width:46px;justify-content:center;font-size:22px;padding:0}}
+.mapzoom output{{min-width:4.5ch;text-align:center;font-weight:600;font-size:16px}}
 .mapsec .sysstamp{{margin-top:14px}}
-@media print{{@page{{size:landscape;margin:8mm}}.bar,.crumb,.maptools,.maphint,.mapsec .sysstamp,footer,.lead{{display:none!important}}.mapsec{{padding:0!important}}.mapsec h1{{font-size:28px}}.mapscroll{{overflow:visible;border:0}}.mapscroll .smap{{width:100%}}.sxlegend li{{color:#16222a}}}}
+@media print{{@page{{size:landscape;margin:8mm}}.bar,.crumb,.maptools,.mapzoom,.maphint,.mapsec .sysstamp,footer,.lead{{display:none!important}}.mapsec{{padding:0!important}}.mapsec h1{{font-size:28px}}.mapscroll{{overflow:visible;max-height:none;border:0}}.mapscroll .smap{{width:100%}}.sxlegend li{{color:#16222a}}}}
 </style>
-<p class="mute maphint" style="margin:14px 0 0;font-size:15px">Shown at full size; scroll sideways, or use Fit to screen to see it all at once (text gets small).</p>
-<div class="mapscroll" id="mapscroll" tabindex="0" role="region" aria-label="Full map, scrolls sideways on small screens">{sm.svg()}</div>
+<p class="mute maphint" style="margin:14px 0 0;font-size:15px">Zoom with the buttons, Ctrl and the scroll wheel, or a pinch. Drag the map to move around it.</p>
+<div class="mapscroll" id="mapscroll" tabindex="0" role="region" aria-label="Full map. Drag or scroll to move around it; plus and minus keys zoom">{sm.svg()}</div>
 {sg._legend()}
-<script>(function(){{var b=document.getElementById('mapfit'),s=document.getElementById('mapscroll');b.addEventListener('click',function(){{var on=s.classList.toggle('fit');b.setAttribute('aria-pressed',on);b.textContent=on?'Full size':'Fit to screen';}});}})();</script>
+<script>(function(){{var s=document.getElementById('mapscroll'),m=s.querySelector('svg'),out=document.getElementById('zval'),W={sm.W},z=1;
+function set(nz,cx,cy){{nz=Math.max(.25,Math.min(3,nz));var r=s.getBoundingClientRect();if(cx==null){{cx=r.width/2;cy=r.height/2}}var mx=(s.scrollLeft+cx)/z,my=(s.scrollTop+cy)/z;z=nz;m.style.width=(W*z)+'px';s.scrollLeft=mx*z-cx;s.scrollTop=my*z-cy;out.textContent=Math.round(z*100)+'%';}}
+function fit(){{set(s.clientWidth/W);}}
+document.getElementById('zin').onclick=function(){{set(z*1.25)}};document.getElementById('zout').onclick=function(){{set(z/1.25)}};
+document.getElementById('zfit').onclick=fit;document.getElementById('z100').onclick=function(){{set(1)}};
+s.addEventListener('wheel',function(e){{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();var r=s.getBoundingClientRect();set(z*Math.exp(-e.deltaY*.0025),e.clientX-r.left,e.clientY-r.top);}},{{passive:false}});
+s.addEventListener('keydown',function(e){{if(e.key=='+'||e.key=='='){{set(z*1.25);e.preventDefault()}}else if(e.key=='-'){{set(z/1.25);e.preventDefault()}}else if(e.key=='0'){{fit();e.preventDefault()}}}});
+var d=null,moved=false;s.addEventListener('pointerdown',function(e){{if(e.pointerType!='mouse'||e.button)return;d={{x:e.clientX,y:e.clientY,l:s.scrollLeft,t:s.scrollTop}};moved=false;}});
+window.addEventListener('pointermove',function(e){{if(!d)return;var dx=e.clientX-d.x,dy=e.clientY-d.y;if(!moved&&Math.abs(dx)+Math.abs(dy)>5){{moved=true;s.classList.add('drag')}}if(moved){{s.scrollLeft=d.l-dx;s.scrollTop=d.t-dy}}}});
+window.addEventListener('pointerup',function(){{d=null;setTimeout(function(){{s.classList.remove('drag')}},0)}});
+s.addEventListener('click',function(e){{if(moved){{e.preventDefault();e.stopPropagation();moved=false}}}},true);
+m.addEventListener('dragstart',function(e){{e.preventDefault()}});
+var pts={{}},pd0=0,pz=1;s.addEventListener('touchstart',function(e){{if(e.touches.length==2){{pd0=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);pz=z}}}},{{passive:true}});
+s.addEventListener('touchmove',function(e){{if(e.touches.length==2&&pd0){{e.preventDefault();var a=e.touches[0],b=e.touches[1],r=s.getBoundingClientRect();set(pz*Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)/pd0,(a.clientX+b.clientX)/2-r.left,(a.clientY+b.clientY)/2-r.top)}}}},{{passive:false}});
+s.addEventListener('touchend',function(e){{if(e.touches.length<2)pd0=0}});
+}})();</script>
 <p class="sysstamp">Plain names are used throughout; no file names, hosts or account details are shown. Version 2 is in verification and not yet running, so this is the design as built in the repository, {E(sm.S.STAMP)}.</p>
 </div></section></main>'''
 open(f'{out}/sophiesworld-map.html','w').write(ns['head']("Sophie's World full map, Richard Lin","Every part of Sophie's World and how they connect, on one printable sheet.","A printable full-system map of Sophie's World in an AI engineer's portfolio: every part drawn as a box in its zone, with typed connection lines in the drafting style.")+ns['nav']('home')+body+ns['footer'])
