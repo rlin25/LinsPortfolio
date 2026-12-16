@@ -5,7 +5,7 @@
 #   DEPLOY_TARGET=user@your-server ./deploy.sh --go   # copies for real
 #   SSH_OPTS="-i ~/.ssh/richardslin_vps -o IdentitiesOnly=yes" for the tar fallback
 # /srv/portfolio is owned by the login user, so no sudo is needed.
-# Optional: GOATCOUNTER=richardslin ./deploy.sh --go  rebuilds with visitor counting switched on.
+# Visitor counting (GoatCounter code rlin25) is on by default; GOATCOUNTER= ./deploy.sh --go builds without it.
 set -euo pipefail
 cd "$(dirname "$0")"
 : "${DEPLOY_TARGET:?set DEPLOY_TARGET=user@host (the server that runs Delphi Vision)}"

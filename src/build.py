@@ -59,7 +59,7 @@ a.nlink{display:block;color:var(--ink);text-decoration:none;cursor:pointer;trans
 '''
 open(f'{out}/site.css','w').write(css.strip()+'\n')
 pages=[('delphi.html',"Delphi's Vision",'delphi'),('huginn.html',"Huginn's Message",'huginn'),('lokiswand.html',"Loki's Wand",'lokiswand'),('index.html#sophiesworld',"Sophie's World",'home'),('index.html#contact','Contact','contact')]
-GOATCOUNTER=os.environ.get('GOATCOUNTER','')  # e.g. richardslin -> https://richardslin.goatcounter.com
+GOATCOUNTER=os.environ.get('GOATCOUNTER','rlin25')  # https://rlin25.goatcounter.com; set GOATCOUNTER= (empty) to build without counting
 def head(title,desc,search):
     return f'''<!DOCTYPE html>
 <html lang="en"><head>

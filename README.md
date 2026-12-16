@@ -13,7 +13,7 @@ Static portfolio site, served by Caddy on the Delphi's Vision server from `/srv/
 python3 src/build_site.py                          # rebuild site/
 DEPLOY_TARGET=user@server ./deploy.sh              # preview changes
 DEPLOY_TARGET=user@server ./deploy.sh --go         # deploy
-GOATCOUNTER=richardslin DEPLOY_TARGET=... ./deploy.sh --go   # with visitor counts
+GOATCOUNTER= DEPLOY_TARGET=... ./deploy.sh --go   # without visitor counts (on by default, code rlin25)
 ```
 
 `sandbox-resting.html` is the page Caddy shows at /delphisvision while the sandbox is down.
