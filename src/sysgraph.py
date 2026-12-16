@@ -22,7 +22,8 @@ CSS = '''
 .legend li{display:flex;align-items:center;gap:8px}
 .legend svg{flex:none}
 .sysframe{border:1px solid var(--line);border-radius:2px;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;overflow:hidden}
-#sysg{display:block;width:100%;height:auto}
+#sysg{display:block;width:100%;min-width:900px;height:auto}
+.sysscroll{overflow-x:auto}
 #sysg .rowt{font:600 14px Inter,system-ui,sans-serif;fill:var(--mute);stroke:var(--bg);stroke-width:5px;stroke-linejoin:round;paint-order:stroke}
 #sysg .rule{stroke:var(--line);stroke-width:1}
 #sysg .nd rect.b{fill:var(--nbg);stroke:var(--a);stroke-width:1.5}
@@ -59,7 +60,7 @@ CSS = '''
 .sys .viewbtn{font:600 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 14px;border:1.5px solid var(--a);border-radius:2px;background:var(--nbg);color:var(--a);cursor:pointer}
 .sys.listmode .sysframe,.sys.listmode .legend{display:none}
 .sys:not(.listmode) .syslist{display:none}
-@media(max-width:899px){.sys .gonly,.sys .sysframe,.sys .legend,.sys .viewbtn{display:none}.sys .syslist{display:block!important}}
+@media(max-width:599px){.sys .gonly,.sys .sysframe,.sys .legend,.sys .viewbtn{display:none}.sys .syslist{display:block!important}}
 '''
 
 ROWT = {r[0]: r[1] for r in S.ROWS}
@@ -105,7 +106,7 @@ def block():
 <p class="src">Every running program, store and build rule, {n} parts and {m} connections, curated by hand from the private repository {E(S.STAMP)}. <span class="gonly">Select a part to see what it connects to.</span></p>
 <div class="sysbar"><div class="chips" role="group" aria-label="Show"><span class="lbl">Show:</span>{chips}</div><button type="button" class="viewbtn" id="sysview" aria-pressed="false">Show as a list</button></div>
 {_legend()}
-<div class="sysframe"><svg id="sysg" role="group" aria-label="Graph of the full system. Each part is a button."></svg>
+<div class="sysframe"><div class="sysscroll" tabindex="-1"><svg id="sysg" role="group" aria-label="Graph of the full system. Each part is a button."></svg></div>
 <div class="sysdetail" id="sysdetail" aria-live="polite"><p class="mute" style="margin:0">Select any part. Its direct connections are outlined, and their lines thicken.</p></div></div>
 <div class="syslist" id="syslist">{_list()}</div>
 <p class="sysstamp">Plain names are used throughout; no file names, hosts or account details are shown. Version 2 is in verification and not yet running, so this is the design as built in the repository, {E(S.STAMP)}.</p>
