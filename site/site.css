@@ -188,7 +188,9 @@ footer{font-size:14px;color:var(--mute)}
 .hostnote{margin:18px 0 0;padding:14px 16px;border-left:2px solid var(--a);background:var(--soft);max-width:80ch}
 @media(max-width:900px){.arch{grid-template-columns:minmax(0,1fr);gap:30px}.layer:not(:last-child)::after{right:auto;left:50%;top:auto;bottom:-22px;transform:translateX(-50%) rotate(135deg)}
  .player{grid-template-columns:auto minmax(0,1fr)}.player .cnt{grid-column:1/-1;order:3}.player .say{order:4}}
-@media(prefers-reduced-motion:reduce){.box{transition:none}}
+@keyframes sayin{from{opacity:0;transform:translateY(3px)}}
+.fadein{animation:sayin .2s ease-out}
+@media(prefers-reduced-motion:reduce){.box{transition:none}.fadein{animation:none}}
 .arch[hidden],.player[hidden]{display:none}
 
 .pbr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:1.5px solid var(--a);border-radius:2px;margin:6px 0 22px}

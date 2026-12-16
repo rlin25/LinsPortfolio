@@ -52,7 +52,9 @@ CSS = '''
 .hostnote{margin:18px 0 0;padding:14px 16px;border-left:2px solid var(--a);background:var(--soft);max-width:80ch}
 @media(max-width:900px){.arch{grid-template-columns:minmax(0,1fr);gap:30px}.layer:not(:last-child)::after{right:auto;left:50%;top:auto;bottom:-22px;transform:translateX(-50%) rotate(135deg)}
  .player{grid-template-columns:auto minmax(0,1fr)}.player .cnt{grid-column:1/-1;order:3}.player .say{order:4}}
-@media(prefers-reduced-motion:reduce){.box{transition:none}}
+@keyframes sayin{from{opacity:0;transform:translateY(3px)}}
+.fadein{animation:sayin .2s ease-out}
+@media(prefers-reduced-motion:reduce){.box{transition:none}.fadein{animation:none}}
 .arch[hidden],.player[hidden]{display:none}
 '''
 
@@ -119,6 +121,7 @@ def block(a, heading='How it works', hlevel='h2', show_intro=True, show_heading=
     return h
 
 SCRIPT = '''<script>
+window.fadeIn=window.fadeIn||(e=>{e.classList.remove('fadein');void e.offsetWidth;e.classList.add('fadein')});
 window.glide=window.glide||function(scrub,N,interval,arrive){
  const reduce=false; /* a progress bar is not decorative motion: it glides for everyone */let v=+scrub.value||0,k=v,playing=false,held=false,raf=0,last=0;
  const draw=()=>{if(held)return;scrub.value=v;scrub.style.setProperty('--fill',(v/N()*100)+'%')};
@@ -161,7 +164,7 @@ function paint(){
  if(k===0){say.innerHTML=`<strong>${tx(T.name)}.</strong> Press play, or drag the slider, to follow it through the system.`;cnt.textContent=N+' steps';scrub.setAttribute('aria-valuetext','Start, before step 1');return}
  T.steps.slice(0,k).forEach((s,i)=>{const b=boxFor(s[0]);b.classList.add('done');let st=b.querySelector('.st');if(!st){st=document.createElement('span');st.className='st';st.setAttribute('aria-hidden','true');b.appendChild(st)}st.textContent=st.textContent?st.textContent+', '+(i+1):String(i+1)});
  const cur=boxFor(T.steps[k-1][0]);cur.classList.remove('done');cur.classList.add('on');
- say.textContent=T.steps[k-1][1];cnt.textContent=`Step ${k} of ${N}`;
+ say.textContent=T.steps[k-1][1];fadeIn(say);cnt.textContent=`Step ${k} of ${N}`;
  scrub.setAttribute('aria-valuetext',`Step ${k} of ${N}: ${T.steps[k-1][1]}`);
  const r=cur.getBoundingClientRect(),pb=player.getBoundingClientRect().height;
  if(r.top<70||r.bottom>innerHeight-pb-12)window.scrollBy({top:r.top-(innerHeight-pb)/2+r.height/2,behavior:reduce?'auto':'smooth'});

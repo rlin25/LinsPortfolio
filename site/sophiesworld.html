@@ -43,6 +43,8 @@
 .sxlines .calls{stroke:var(--e-calls)} .sxlines .writes{stroke:var(--e-writes);stroke-dasharray:8 5}
 .sxlines .gates{stroke:var(--e-gates);stroke-dasharray:2 5;stroke-linecap:round;stroke-width:2.5} .sxlines .tests{stroke:var(--e-tests);stroke-dasharray:12 4 3 4}
 .sxlines .mk-calls{fill:var(--e-calls)} .sxlines .mk-writes{fill:var(--e-writes)} .sxlines .mk-gates{fill:var(--e-gates)} .sxlines .mk-tests{fill:var(--e-tests)}
+.sxego.fadein{animation-duration:.22s}
+.sxlines.fadein{animation:sayin .2s ease-out}
 .sxego{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);gap:16px 72px;align-items:center;position:relative}
 .sxcol h4{font:600 14px Inter,system-ui,sans-serif;color:var(--mute);margin:0 0 8px;text-transform:uppercase;letter-spacing:.06em}
 .sxcol ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
@@ -102,6 +104,7 @@ const liveObs=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.togg
 document.querySelectorAll('.flow,#iso,.mini').forEach(f=>liveObs.observe(f));
 }
 </script><script>
+window.fadeIn=window.fadeIn||(e=>{e.classList.remove('fadein');void e.offsetWidth;e.classList.add('fadein')});
 window.glide=window.glide||function(scrub,N,interval,arrive){
  const reduce=false; /* a progress bar is not decorative motion: it glides for everyone */let v=+scrub.value||0,k=v,playing=false,held=false,raf=0,last=0;
  const draw=()=>{if(held)return;scrub.value=v;scrub.style.setProperty('--fill',(v/N()*100)+'%')};
@@ -144,7 +147,7 @@ function paint(){
  if(k===0){say.innerHTML=`<strong>${tx(T.name)}.</strong> Press play, or drag the slider, to follow it through the system.`;cnt.textContent=N+' steps';scrub.setAttribute('aria-valuetext','Start, before step 1');return}
  T.steps.slice(0,k).forEach((s,i)=>{const b=boxFor(s[0]);b.classList.add('done');let st=b.querySelector('.st');if(!st){st=document.createElement('span');st.className='st';st.setAttribute('aria-hidden','true');b.appendChild(st)}st.textContent=st.textContent?st.textContent+', '+(i+1):String(i+1)});
  const cur=boxFor(T.steps[k-1][0]);cur.classList.remove('done');cur.classList.add('on');
- say.textContent=T.steps[k-1][1];cnt.textContent=`Step ${k} of ${N}`;
+ say.textContent=T.steps[k-1][1];fadeIn(say);cnt.textContent=`Step ${k} of ${N}`;
  scrub.setAttribute('aria-valuetext',`Step ${k} of ${N}: ${T.steps[k-1][1]}`);
  const r=cur.getBoundingClientRect(),pb=player.getBoundingClientRect().height;
  if(r.top<70||r.bottom>innerHeight-pb-12)window.scrollBy({top:r.top-(innerHeight-pb)/2+r.height/2,behavior:reduce?'auto':'smooth'});
@@ -196,8 +199,8 @@ function render(id){cur=id;const n=N[id];
  ego.innerHTML=col('Receives from',ins,'in')+`<div class="sxc" id="sxc"><p class="grp">${tx(rowT[n.row])}</p><h3>${tx(n.label)}</h3><p class="sh">${tx(n.short[0].toUpperCase()+n.short.slice(1))}</p><ul>${n.lines.map(l=>`<li>${tx(l)}</li>`).join('')}</ul></div>`+col('Sends to',outs,'out');
  ego.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{endTour();go(b.dataset.go,true);if(innerWidth<760)view.scrollIntoView({block:'start'})}));
  document.querySelectorAll('#sxparts [data-id]').forEach(b=>b.setAttribute('aria-current',b.dataset.id===id));
- lines()}
-function lines(){svg.textContent='';if(getComputedStyle(svg).display==='none')return;const c=$('sxc');if(!c)return;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)lines();else{svg.textContent='';fadeIn(ego);clearTimeout(lt);lt=setTimeout(()=>{lines();fadeIn(svg)},230)}}
+let lt;function lines(){svg.textContent='';if(getComputedStyle(svg).display==='none')return;const c=$('sxc');if(!c)return;
  const V=view.getBoundingClientRect(),C=c.getBoundingClientRect(),NS='http://www.w3.org/2000/svg';
  svg.setAttribute('viewBox',`0 0 ${V.width} ${V.height}`);
  const defs=document.createElementNS(NS,'defs');svg.appendChild(defs);
@@ -215,7 +218,7 @@ function paintTour(drive){const T=D.tours[tour],n=T[1].length;scrub.max=n;G.to(s
  document.querySelectorAll('[data-tour]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.tour===tour));
  prev.disabled=step===0;next.disabled=step===n;
  if(step===0){$('sxsay').innerHTML=`<strong>${tx(T[0])}.</strong> Press play, or drag the slider, to follow it part by part.`;$('sxcnt').textContent=n+' steps';scrub.setAttribute('aria-valuetext','Start, before step 1');return}
- const s=T[1][step-1];$('sxsay').innerHTML=`<strong>${tx(N[s[0]].label)}.</strong> ${tx(s[1])}`;$('sxcnt').textContent=`Step ${step} of ${n}`;scrub.setAttribute('aria-valuetext',`Step ${step} of ${n}: ${s[1]}`);
+ const s=T[1][step-1];$('sxsay').innerHTML=`<strong>${tx(N[s[0]].label)}.</strong> ${tx(s[1])}`;fadeIn($('sxsay'));$('sxcnt').textContent=`Step ${step} of ${n}`;scrub.setAttribute('aria-valuetext',`Step ${step} of ${n}: ${s[1]}`);
  if(drive!==false){go(s[0]);if(innerWidth<760)view.scrollIntoView({block:'start'});history.replaceState(null,'',`#system/tour-${tour+1}/step-${step}`)}}
 function stop(){clearInterval(timer);timer=null;G.play(false);play.innerHTML=ICP;play.setAttribute('aria-label','Play tour')}
 function startTour(i,s){stop();const sw=i!==tour;tour=i;step=s||0;if(sw){G.to(step)}paintTour()}
