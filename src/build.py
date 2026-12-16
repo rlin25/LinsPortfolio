@@ -47,6 +47,7 @@ css+=archblock.CSS+'''
 .alsoline{margin:28px 0 0;font-size:17px}
 .more{margin-top:auto;font-weight:600;display:inline-flex;align-items:center;min-height:44px}
 .crumb{font-size:15px;margin:0 0 18px}
+a.nlink{display:block;color:var(--ink);text-decoration:none;cursor:pointer;transition:background-color .2s}a.nlink small{color:var(--mute)}a.nlink:hover{background:var(--soft);box-shadow:inset 0 0 0 1px var(--a)}a.nlink:focus-visible{outline:2px solid var(--a);outline-offset:2px}a.nlink{position:relative;padding-right:34px}a.nlink::after{content:"→";position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--a);font-weight:600}
 .intro{max-width:76ch}
 .crumb a{display:inline-flex;align-items:center;min-height:44px}
 .next{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-weight:600}
@@ -89,7 +90,9 @@ document.querySelectorAll('.flow,#iso,.mini').forEach(f=>liveObs.observe(f));
 </body></html>'''
 def pbr(t):
     return '<dl class="pbr">'+''.join(f'<div><dt>{k}</dt><dd>{E(v)}</dd></div>' for k,v in zip(['Problem','What I built','Result'],t))+'</dl>'
-def node(n): return f'<span class="n">{E(n["t"])}<small>{E(n["d"])}</small></span>'
+def node(n):
+    if n.get('href'): return f'<a class="n nlink" href="{E(n["href"])}">{E(n["t"])}<small>{E(n["d"])}</small></a>'
+    return f'<span class="n">{E(n["t"])}<small>{E(n["d"])}</small></span>'
 def flow(f):
     o=''
     for i,s in enumerate(f):
@@ -142,9 +145,9 @@ cards=''.join(f'''<li class="wrow"><h3><a href="{p["id"]}.html">{E(p["title"])}<
 _unused='''<article class="card wide"><span class="chip">Research</span><h3>MoonBeam</h3><p>A pre-registered experiment: when a contradiction in its memory is about its own past policy, the model arbitrates in 25% of runs, against 85% otherwise.</p><div class="bars" style="margin:4px 0 0"><div><span>Arbitrary fact</span><span class="tr"><span style="width:85%"></span></span><em>85%</em></div><div><span>Self-authored policy</span><span class="tr"><span style="width:25%"></span></span><em>25%</em></div></div><a class="more" href="research.html">Read more about MoonBeam →</a></article>'''
 work=f'''<section class="band" id="work"><div class="wrap"><h2>Selected work</h2><p class="lead">Each project has its own page with the write-up and the full architecture.</p><ul class="wlist">{cards}</ul><p class="alsoline">Also: <a href="research.html">a pre-registered research study on how a model handles contradictions in its own memory</a>.</p></div></section>'''
 hero=cut('<section class="band"><div class="wrap hero">')
-_hf=[{"t":"Slack or simulated chat","d":"one ingest path"},{"t":"Memory recall","d":"the 3 likeliest past decisions"},{"t":"One classifier call","d":"new, revision, cancellation or none"},{"t":"Ghost proposal","d":"the dashed next version"},{"t":"Human approves","d":"nothing moves until someone does"},{"t":"Graph updates live","d":"about a second later"}]
+_hf=[{"href":"delphi.html#arch/step-1","t":"Slack or simulated chat","d":"one ingest path"},{"href":"delphi.html#arch/step-5","t":"Memory recall","d":"the 3 likeliest past decisions"},{"href":"delphi.html#arch/step-6","t":"One classifier call","d":"new, revision, cancellation or none"},{"href":"delphi.html#arch/step-9","t":"Ghost proposal","d":"the dashed next version"},{"href":"delphi.html#arch/step-10","t":"Human approves","d":"nothing moves until someone does"},{"href":"delphi.html#arch/step-11","t":"Graph updates live","d":"about a second later"}]
 _a=hero.index('<figure class="grid iso"'); _b=hero.index('</figure>',_a)+9
-hero=hero[:_a]+'<figure class="grid flow" style="margin:0;position:static" role="group" aria-label="Delphi\'s Vision: the path of one chat message"><p class="cap">Delphi\'s Vision · live · the path of one chat message</p>'+flow(_hf)+'<p style="margin:14px 0 0"><a class="more" href="delphi.html">How it works →</a></p></figure>'+hero[_b:]
+hero=hero[:_a]+'<figure class="grid flow" style="margin:0;position:static" role="group" aria-label="Delphi\'s Vision: the path of one chat message"><p class="cap">Delphi\'s Vision · live · the path of one chat message</p><p class="mute" style="font-size:14px;margin:-6px 0 12px">Select a step to see it in the full diagram.</p>'+flow(_hf)+'<p style="margin:14px 0 0"><a class="more" href="delphi.html">How it works →</a></p></figure>'+hero[_b:]
 sophie=cut('<section class="band" id="sophiesworld">')
 sophie=sophie.replace('<span class="chip">','<p class="kicker">How I think: my most ambitious build</p><span class="chip">',1)
 _sa=sophie.index('<div class="stages">'); _sb=sophie.rindex('</div></section>')
