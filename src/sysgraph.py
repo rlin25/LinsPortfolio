@@ -8,7 +8,7 @@ E = lambda s: html.escape(str(s), quote=True)
 
 CSS = '''
 /* full-system explorer */
-:root{--e-calls:var(--a);--e-writes:light-dark(#8a4b08,#e3a75e);--e-gates:light-dark(#6a3d9a,#c6a6f0);--e-tests:light-dark(#a3123a,#f08ca5)}
+:root{--e-flow:var(--a);--e-store:light-dark(#8a4b08,#e3a75e);--e-control:light-dark(#6a3d9a,#c6a6f0);--e-tests:light-dark(#a3123a,#f08ca5)}
 .sysopen{margin:22px 0 0}
 .sys{margin:18px 0 0;scroll-margin-top:84px}
 .sys[hidden]{display:none}
@@ -29,9 +29,9 @@ CSS = '''
 .sxview{border:1px solid var(--line);border-radius:2px;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;position:relative;padding:20px clamp(14px,2vw,24px)}
 .sxlines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .sxlines path{fill:none;stroke-width:2}
-.sxlines .calls{stroke:var(--e-calls)} .sxlines .writes{stroke:var(--e-writes);stroke-dasharray:8 5}
-.sxlines .gates{stroke:var(--e-gates);stroke-dasharray:2 5;stroke-linecap:round;stroke-width:2.5} .sxlines .tests{stroke:var(--e-tests);stroke-dasharray:12 4 3 4}
-.sxlines .mk-calls{fill:var(--e-calls)} .sxlines .mk-writes{fill:var(--e-writes)} .sxlines .mk-gates{fill:var(--e-gates)} .sxlines .mk-tests{fill:var(--e-tests)}
+.sxlines .flow{stroke:var(--e-flow)} .sxlines .store{stroke:var(--e-store);stroke-dasharray:8 5}
+.sxlines .control{stroke:var(--e-control);stroke-dasharray:2 5;stroke-linecap:round;stroke-width:2.5} .sxlines .tests{stroke:var(--e-tests);stroke-dasharray:12 4 3 4}
+.sxlines .mk-flow{fill:var(--e-flow)} .sxlines .mk-store{fill:var(--e-store)} .sxlines .mk-control{fill:var(--e-control)} .sxlines .mk-tests{fill:var(--e-tests)}
 .sxego.fadein{animation-duration:.22s}
 .sxlines .dr{fill:none;stroke:#fff;stroke-width:16;stroke-linecap:round;animation:sxdraw .45s ease-out forwards}
 @keyframes sxdraw{to{stroke-dashoffset:0}}
@@ -44,7 +44,7 @@ CSS = '''
 .sxn:hover{background:var(--soft)}
 .sxn .t{display:block;font:400 14px/1.35 Inter,system-ui,sans-serif;color:var(--mute);margin-top:2px}
 .sxn .t b{font-weight:600}
-.sxn .t .k-calls{color:var(--e-calls)} .sxn .t .k-writes{color:var(--e-writes)} .sxn .t .k-gates{color:var(--e-gates)} .sxn .t .k-tests{color:var(--e-tests)}
+.sxn .t .k-flow{color:var(--e-flow)} .sxn .t .k-store{color:var(--e-store)} .sxn .t .k-control{color:var(--e-control)} .sxn .t .k-tests{color:var(--e-tests)}
 .sxc{background:var(--nbg);border:2.5px solid var(--a);border-radius:2px;padding:14px 16px}
 .sxc .grp{font-size:14px;color:var(--mute);margin:0 0 4px}
 .sxc h3{margin:0 0 4px;font-size:22px}
@@ -73,21 +73,21 @@ def _parts():
 
 
 def _legend():
-    dash = {"calls": "", "writes": "8 5", "gates": "2 5", "tests": "12 4 3 4"}
+    dash = {"flow": "", "store": "8 5", "control": "2 5", "tests": "12 4 3 4"}
     li = []
-    for t, lab in S.TYPES:
-        li.append(f'<li><svg width="40" height="10" aria-hidden="true"><line x1="2" y1="5" x2="38" y2="5" stroke="var(--e-{t})" stroke-width="2.5" stroke-dasharray="{dash[t]}" stroke-linecap="{"round" if t=="gates" else "butt"}"/></svg>{E(lab)}</li>')
-    return '<ul class="sxlegend" aria-label="Line styles">' + ''.join(li) + '</ul>'
+    for t, lab in S.FAMILIES:
+        li.append(f'<li><svg width="40" height="10" aria-hidden="true"><line x1="2" y1="5" x2="38" y2="5" stroke="var(--e-{t})" stroke-width="2.5" stroke-dasharray="{dash[t]}" stroke-linecap="{"round" if t=="control" else "butt"}"/></svg>{E(lab)}</li>')
+    return '<ul class="sxlegend" aria-label="Line styles">' + ''.join(li) + '<li class="dir">Arrows point from the part that acts.</li></ul>'
 
 
 def block():
-    data = {"rows": S.ROWS, "nodes": [list(n) for n in S.N], "edges": S.E, "tours": S.TOURS}
+    data = {"rows": S.ROWS, "nodes": [list(n) for n in S.N], "edges": S.E, "tours": S.TOURS, "types": S.TYPES}
     n, m = len(S.N), len(S.E)
     tours = ''.join(f'<button type="button" class="sxbtn" data-tour="{i}" aria-pressed="false">{E(t[0])}</button>' for i, t in enumerate(S.TOURS))
     return f'''<p class="sysopen"><button type="button" class="expand" id="sysopen" aria-expanded="false" aria-controls="sys">Explore the full system ({n} parts)</button></p>
 <section class="sys" id="sys" hidden aria-labelledby="sysh">
 <h2 id="sysh">The full system, one part at a time</h2>
-<p class="src">{n} parts and {m} connections, curated by hand from the private repository {E(S.STAMP)}. Pick a part to see what feeds it and what it reaches, or play a tour from the bar at the bottom.</p>
+<p class="src">{n} parts and {m} connections, curated by hand from the private repository {E(S.STAMP)}. Pick a part to see what acts on it and what it acts on, or play a tour from the bar at the bottom.</p>
 <div class="sxwrap">{_parts()}
 <div class="sxview" id="sxview"><svg class="sxlines" id="sxlines" aria-hidden="true"></svg><div class="sxego" id="sxego" aria-live="polite"></div>{_legend()}</div></div>
 <p class="sysstamp">Plain names are used throughout; no file names, hosts or account details are shown. Version 2 is in verification and not yet running, so this is the design as built in the repository, {E(S.STAMP)}.</p>
@@ -107,11 +107,11 @@ const $=id=>document.getElementById(id),sec=$('sys'),open=$('sysopen'),ego=$('sx
 const rowT={};D.rows.forEach(r=>rowT[r[0]]=r[1]);const N={};D.nodes.forEach(n=>N[n[0]]={id:n[0],row:n[1],label:n[3],short:n[4],lines:n[5]});
 const tx=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let cur='faculties',tour=-1,step=0,timer=null;
-function nb(o,t,l,side){return `<li><button type="button" class="sxn" data-go="${o}" data-side="${side}" data-k="${t}">${tx(N[o].label)}<span class="t"><b class="k-${t}">${t}</b>${l&&l!==t?' · '+tx(l):''}</span></button></li>`}
+function nb(o,t,l,side){const T=D.types[t],f=T[0],ph=side==='in'?T[2]:T[1];return `<li><button type="button" class="sxn" data-go="${o}" data-side="${side}" data-k="${f}">${tx(N[o].label)}<span class="t"><b class="k-${f}">${tx(ph)}</b>${l?' · '+tx(l):''}</span></button></li>`}
 function col(title,items,side){return `<div class="sxcol sx-${side}"><h4>${title}</h4>${items.length?`<ul>${items.join('')}</ul>`:'<p class="none">Nothing</p>'}</div>`}
 function render(id){cur=id;const n=N[id];
  const ins=D.edges.filter(e=>e[1]===id).map(e=>nb(e[0],e[2],e[3],'in')),outs=D.edges.filter(e=>e[0]===id).map(e=>nb(e[1],e[2],e[3],'out'));
- ego.innerHTML=col('Receives from',ins,'in')+`<div class="sxc" id="sxc"><p class="grp">${tx(rowT[n.row])}</p><h3>${tx(n.label)}</h3><p class="sh">${tx(n.short[0].toUpperCase()+n.short.slice(1))}</p><ul>${n.lines.map(l=>`<li>${tx(l)}</li>`).join('')}</ul></div>`+col('Sends to',outs,'out');
+ ego.innerHTML=col('Acts on it',ins,'in')+`<div class="sxc" id="sxc"><p class="grp">${tx(rowT[n.row])}</p><h3>${tx(n.label)}</h3><p class="sh">${tx(n.short[0].toUpperCase()+n.short.slice(1))}</p><ul>${n.lines.map(l=>`<li>${tx(l)}</li>`).join('')}</ul></div>`+col('It acts on',outs,'out');
  ego.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{endTour();go(b.dataset.go,true);if(innerWidth<760)view.scrollIntoView({block:'start'})}));
  document.querySelectorAll('#sxparts [data-id]').forEach(b=>b.setAttribute('aria-current',b.dataset.id===id));
  {svg.textContent='';fadeIn(ego);clearTimeout(lt);lt=setTimeout(()=>lines(true),230)}}
@@ -119,7 +119,7 @@ let lt;const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;function 
  const V=view.getBoundingClientRect(),C=c.getBoundingClientRect(),NS='http://www.w3.org/2000/svg';
  svg.setAttribute('viewBox',`0 0 ${V.width} ${V.height}`);
  const defs=document.createElementNS(NS,'defs');svg.appendChild(defs);
- ['calls','writes','gates','tests'].forEach(t=>{const m=document.createElementNS(NS,'marker');Object.entries({id:'sxm-'+t,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:9,markerHeight:9,markerUnits:'userSpaceOnUse',orient:'auto'}).forEach(([k,v])=>m.setAttribute(k,v));const p=document.createElementNS(NS,'path');p.setAttribute('d','M0,0 L10,5 L0,10 z');p.setAttribute('class','mk-'+t);m.appendChild(p);defs.appendChild(m)});
+ ['flow','store','control','tests'].forEach(t=>{const m=document.createElementNS(NS,'marker');Object.entries({id:'sxm-'+t,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:9,markerHeight:9,markerUnits:'userSpaceOnUse',orient:'auto'}).forEach(([k,v])=>m.setAttribute(k,v));const p=document.createElementNS(NS,'path');p.setAttribute('d','M0,0 L10,5 L0,10 z');p.setAttribute('class','mk-'+t);m.appendChild(p);defs.appendChild(m)});
  const bs=[...ego.querySelectorAll('.sxn')],side={in:bs.filter(b=>b.dataset.side==='in'),out:bs.filter(b=>b.dataset.side==='out')};
  for(const s of ['in','out']){const L=side[s];L.forEach((b,i)=>{const r=b.getBoundingClientRect(),f=(i+1)/(L.length+1),cy=C.top+8+f*(C.height-16)-V.top;
   let x1,y1,x2,y2;if(s==='in'){x1=r.right-V.left;y1=r.top+r.height/2-V.top;x2=C.left-V.left-2;y2=cy}else{x1=C.right-V.left;y1=cy;x2=r.left-V.left-2;y2=r.top+r.height/2-V.top}
