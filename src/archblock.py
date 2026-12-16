@@ -54,7 +54,8 @@ CSS = '''
  .player{grid-template-columns:auto minmax(0,1fr)}.player .cnt{grid-column:1/-1;order:3}.player .say{order:4}}
 @keyframes sayin{from{opacity:0;transform:translateY(3px)}}
 .fadein{animation:sayin .2s ease-out}
-@media(prefers-reduced-motion:reduce){.box{transition:none}.fadein{animation:none}}
+@keyframes sayfade{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.fadein{animation-name:sayfade}}
 .arch[hidden],.player[hidden]{display:none}
 '''
 
