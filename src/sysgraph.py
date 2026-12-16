@@ -51,13 +51,15 @@ CSS = '''
 .sxc .sh{margin:0 0 8px;font-size:16px}
 .sxc ul{margin:0;padding-left:18px;font-size:15px}
 .sxc li{margin:3px 0}
-.sxlegend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:16px 0 0;padding:12px 0 0;border-top:1px solid var(--line);list-style:none;font-size:14px;color:var(--mute)}
-.sxlegend li{display:flex;align-items:center;gap:8px}
+.sxlegend{display:flex;flex-wrap:wrap;gap:8px 0;margin:16px 0 0;padding:12px 0 0;border-top:1px solid var(--line);list-style:none;font-size:14px;color:var(--ink)}
+.sxlegend li{display:flex;align-items:center;gap:8px;padding:2px 16px;border-left:1px solid var(--line)}
+.sxlegend li:first-child{padding-left:0;border-left:0}
+.sxlegend li.dir{flex-basis:100%;border-left:0;padding:4px 0 0;color:var(--mute)}
 .sysstamp{font-size:15px;color:var(--mute);margin:10px 0 0;max-width:80ch}
 @media(min-width:900px){.sxparts{max-height:min(78vh,700px);overflow:auto;position:sticky;top:76px}.sxparts summary{pointer-events:none;list-style:none}.sxparts summary::-webkit-details-marker{display:none}}
 @media(max-width:1100px){.sxego{gap:16px 48px}}
 @media(max-width:899px){.sxwrap{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:759px){.sxtours{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.sxtours .sxbtn{white-space:nowrap;flex:none}.sxtours .lbl{display:none}.sxview{scroll-margin-top:84px}.sxego{grid-template-columns:minmax(0,1fr);gap:18px}.sxego .sxc{order:-1}.sxlines{display:none}}
+@media(max-width:759px){.sxlegend{flex-direction:column;gap:6px}.sxlegend li{border-left:0;padding:2px 0}.sxtours{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.sxtours .sxbtn{white-space:nowrap;flex:none}.sxtours .lbl{display:none}.sxview{scroll-margin-top:84px}.sxego{grid-template-columns:minmax(0,1fr);gap:18px}.sxego .sxc{order:-1}.sxlines{display:none}}
 '''
 
 
