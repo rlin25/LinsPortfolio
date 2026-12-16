@@ -33,6 +33,8 @@ CSS = '''
 .sxlines .gates{stroke:var(--e-gates);stroke-dasharray:2 5;stroke-linecap:round;stroke-width:2.5} .sxlines .tests{stroke:var(--e-tests);stroke-dasharray:12 4 3 4}
 .sxlines .mk-calls{fill:var(--e-calls)} .sxlines .mk-writes{fill:var(--e-writes)} .sxlines .mk-gates{fill:var(--e-gates)} .sxlines .mk-tests{fill:var(--e-tests)}
 .sxego.fadein{animation-duration:.22s}
+.sxlines .dr{fill:none;stroke:#fff;stroke-width:16;stroke-linecap:round;animation:sxdraw .45s ease-out forwards}
+@keyframes sxdraw{to{stroke-dashoffset:0}}
 .sxlines.fadein{animation:sayfade .2s ease-out}
 .sxego{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);gap:16px 72px;align-items:center;position:relative}
 .sxcol h4{font:600 14px Inter,system-ui,sans-serif;color:var(--mute);margin:0 0 8px;text-transform:uppercase;letter-spacing:.06em}
@@ -112,8 +114,8 @@ function render(id){cur=id;const n=N[id];
  ego.innerHTML=col('Receives from',ins,'in')+`<div class="sxc" id="sxc"><p class="grp">${tx(rowT[n.row])}</p><h3>${tx(n.label)}</h3><p class="sh">${tx(n.short[0].toUpperCase()+n.short.slice(1))}</p><ul>${n.lines.map(l=>`<li>${tx(l)}</li>`).join('')}</ul></div>`+col('Sends to',outs,'out');
  ego.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{endTour();go(b.dataset.go,true);if(innerWidth<760)view.scrollIntoView({block:'start'})}));
  document.querySelectorAll('#sxparts [data-id]').forEach(b=>b.setAttribute('aria-current',b.dataset.id===id));
- {svg.textContent='';fadeIn(ego);clearTimeout(lt);lt=setTimeout(()=>{lines();fadeIn(svg)},230)}}
-let lt;function lines(){svg.textContent='';if(getComputedStyle(svg).display==='none')return;const c=$('sxc');if(!c)return;
+ {svg.textContent='';fadeIn(ego);clearTimeout(lt);lt=setTimeout(()=>lines(true),230)}}
+let lt;const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;function lines(draw){svg.textContent='';if(getComputedStyle(svg).display==='none')return;const c=$('sxc');if(!c)return;
  const V=view.getBoundingClientRect(),C=c.getBoundingClientRect(),NS='http://www.w3.org/2000/svg';
  svg.setAttribute('viewBox',`0 0 ${V.width} ${V.height}`);
  const defs=document.createElementNS(NS,'defs');svg.appendChild(defs);
@@ -121,7 +123,9 @@ let lt;function lines(){svg.textContent='';if(getComputedStyle(svg).display==='n
  const bs=[...ego.querySelectorAll('.sxn')],side={in:bs.filter(b=>b.dataset.side==='in'),out:bs.filter(b=>b.dataset.side==='out')};
  for(const s of ['in','out']){const L=side[s];L.forEach((b,i)=>{const r=b.getBoundingClientRect(),f=(i+1)/(L.length+1),cy=C.top+8+f*(C.height-16)-V.top;
   let x1,y1,x2,y2;if(s==='in'){x1=r.right-V.left;y1=r.top+r.height/2-V.top;x2=C.left-V.left-2;y2=cy}else{x1=C.right-V.left;y1=cy;x2=r.left-V.left-2;y2=r.top+r.height/2-V.top}
-  const dx=(x2-x1)*.5,p=document.createElementNS(NS,'path');p.setAttribute('d',`M${x1},${y1} C${x1+dx},${y1} ${x2-dx},${y2} ${x2},${y2}`);p.setAttribute('class',b.dataset.k);p.setAttribute('marker-end',`url(#sxm-${b.dataset.k})`);svg.appendChild(p)})}}
+  const dx=(x2-x1)*.5,p=document.createElementNS(NS,'path');p.setAttribute('d',`M${x1},${y1} C${x1+dx},${y1} ${x2-dx},${y2} ${x2},${y2}`);p.setAttribute('class',b.dataset.k);p.setAttribute('marker-end',`url(#sxm-${b.dataset.k})`);svg.appendChild(p);
+  if(draw){const id='sxk'+s+i,mk=document.createElementNS(NS,'mask');mk.setAttribute('id',id);mk.setAttribute('maskUnits','userSpaceOnUse');const q=p.cloneNode();q.removeAttribute('marker-end');q.setAttribute('class','dr');mk.appendChild(q);defs.appendChild(mk);
+   const L=q.getTotalLength()+12;q.style.strokeDasharray=L;q.style.strokeDashoffset=L;q.style.animationDelay=(s==='in'?0:420)+i*60+'ms';p.setAttribute('mask',`url(#${id})`)}})}}
 function go(id,hash){if(!N[id])return;render(id);if(hash)history.replaceState(null,'','#system/'+id)}
 const scrub=$('sxscrub'),play=$('sxplay'),prev=$('sxprev'),next=$('sxnext'),ICP=play.innerHTML,ICS='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>';
 tour=0;step=0;
