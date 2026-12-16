@@ -55,7 +55,7 @@ document.querySelectorAll('.flow,#iso,.mini').forEach(f=>liveObs.observe(f));
 }
 </script><script>
 window.glide=window.glide||function(scrub,N,interval,arrive){
- const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let v=+scrub.value||0,k=v,playing=false,held=false,raf=0,last=0;
+ const reduce=false; /* a progress bar is not decorative motion: it glides for everyone */let v=+scrub.value||0,k=v,playing=false,held=false,raf=0,last=0;
  const draw=()=>{if(held)return;scrub.value=v;scrub.style.setProperty('--fill',(v/N()*100)+'%')};
  function frame(t){const dt=Math.min(64,last?t-last:16);last=t;
   if(playing){if(v<k-.001)v=Math.min(k,v+Math.max((k-v)*dt/110,dt/interval));else if(k>=N()){v=k;draw();arrive();}else{v=Math.min(k+1,v+dt/interval);if(v>=k+1){draw();arrive()}}}
