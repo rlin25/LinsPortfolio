@@ -201,3 +201,37 @@ _ids = {n[0] for n in N}
 assert len(_ids) == len(N)
 for a, b, t, _ in E:
     assert a in _ids and b in _ids and t in dict(TYPES), (a, b, t)
+
+# guided tours: (title, [(node, sentence)])
+TOURS = [
+    ("How she's kept contained", [
+        ("faculties", "Her seven faculties do the thinking, but her process holds no model key and no signing key."),
+        ("door", "Everything she says outward leaves through one local door. There is no other way out."),
+        ("proxy", "Model requests reach the model proxy on another machine. It adds the key, allows no tools and refuses anything unexpected."),
+        ("keyagent", "When something must be signed as hers, the key agent signs it. It has no network at all."),
+        ("enforcer", "Every other send passes the outward gate, which checks only the metadata and enforces her limits."),
+        ("outlog", "The gate writes each act to a chained, append-only log before it carries the act out."),
+    ]),
+    ("How code gets in", [
+        ("rules", "The founding rules say what she must be. Only the spec seat may use them."),
+        ("oracle", "The spec seat turns the rules into specs and tests. It never writes code."),
+        ("codeseat", "The code seat implements against those specs without sight of the founding rules."),
+        ("stubaudit", "The stub audit blocks anything from being called done while a placeholder remains."),
+        ("testgate", "The test gate runs the full suite and lands only green work."),
+        ("attest", "At release, the attestation confirms that every gate was passed by exactly this code."),
+        ("guard", "The start guard lets her wake only with that attestation and the custodian's signed go."),
+        ("update", "After that, her code changes only through the update tool, and only with her yes."),
+    ]),
+    ("How she's watched", [
+        ("platform", "Her platform sends one line per measured event outward, one way. Nothing comes back."),
+        ("ingest", "Ingest workers, one per surface, write those lines into the observation store."),
+        ("obs", "The observation store is kept apart from her own memory."),
+        ("sensibility", "The Sensibility monitor reads the measures. Her process cannot see it or stop it."),
+        ("stopnotice", "If any monitor stops, the stop notice tells her and the custodian at the same moment."),
+        ("view", "She can read her own measures through her view, which sees three columns of two tables."),
+    ]),
+]
+_tn = {n[0] for n in N}
+for _t, _s in TOURS:
+    for _n, _ in _s:
+        assert _n in _tn, _n
