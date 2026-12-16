@@ -51,6 +51,7 @@ CSS = '''
 .sxc .sh{margin:0 0 8px;font-size:16px}
 .sxc ul{margin:0;padding-left:18px;font-size:15px}
 .sxc li{margin:3px 0}
+.sysmaplink{margin:10px 0 0;font-size:16px}
 .sxlegend{display:flex;flex-wrap:wrap;gap:8px 0;margin:16px 0 0;padding:12px 0 0;border-top:1px solid var(--line);list-style:none;font-size:14px;color:var(--ink)}
 .sxlegend li{display:flex;align-items:center;gap:8px;padding:2px 16px;border-left:1px solid var(--line)}
 .sxlegend li:first-child{padding-left:0;border-left:0}
@@ -93,6 +94,7 @@ def block():
 <div class="sxwrap">{_parts()}
 <div class="sxview" id="sxview"><svg class="sxlines" id="sxlines" aria-hidden="true"></svg><div class="sxego" id="sxego" aria-live="polite"></div>{_legend()}</div></div>
 <p class="sysstamp">Plain names are used throughout; no file names, hosts or account details are shown. Version 2 is in verification and not yet running, so this is the design as built in the repository, {E(S.STAMP)}.</p>
+<p class="sysmaplink"><a href="sophiesworld-map.html">See every part on one page: the full map</a> · <a href="sophiesworld-map.svg" download>Download it (SVG)</a></p>
 <div class="player sxp" id="sxplayer" role="group" aria-label="Tour player">
 <div class="sxtours" role="group" aria-label="Tours"><span class="lbl">Tour:</span>{tours}</div>
 <div class="ctl"><button type="button" id="sxprev" aria-label="Previous step">{ab.ICON["prev"]}</button><button type="button" class="pp" id="sxplay" aria-label="Play tour">{ab.ICON["play"]}</button><button type="button" id="sxnext" aria-label="Next step">{ab.ICON["next"]}</button></div>

@@ -12,6 +12,30 @@ body=f'''<main><section class="band archsec" id="arch-sec"><div class="wrap">
 <style>{sg.CSS}</style>{sg.block()}
 </div></section><section class="band" id="sophiesworld"><div class="wrap"><h2>Three ideas that hold it together</h2><div style="max-width:76ch">{ns['SOPHIE_P2']}</div>{ns['STAGES']}</div></section></main>'''
 open(f'{out}/sophiesworld.html','w').write(ns['head']("Sophie's World architecture, Richard Lin",a['intro'],"Architecture page for Sophie's World in an AI engineer's portfolio: a simple layered diagram on a faint teal grid that expands to every component, a media-style playback bar, and a planned AWS hosting view.")+ns['nav']('home')+body+ns['footer']+ns['script']+sg.SCRIPT)
+# Sophie's World full map: one printable page of every part, plus a standalone SVG
+import sysmap as sm
+open(f'{out}/sophiesworld-map.svg','w').write(sm.standalone())
+body=f'''<main><section class="band mapsec"><div class="wrap">
+<p class="crumb"><a href="sophiesworld.html#system">← Back to the explorer</a></p>
+<h1 style="margin-bottom:10px">Sophie's World, the full map</h1>
+<p class="lead" style="max-width:76ch">All {len(sm.S.N)} parts and {len(sm.S.E)} connections on one sheet, laid out by where each part runs. Select a part to open it in the explorer, or point at a line to read what it carries.</p>
+<div class="btns maptools"><a class="btn p" href="sophiesworld-map.svg" download>Download the map (SVG)</a><button type="button" class="btn" id="mapfit" aria-pressed="false">Fit to screen</button><button type="button" class="btn" onclick="window.print()">Print it</button></div>
+<style>{sg.CSS}{sm.CSS}
+.mapscroll{{overflow-x:auto;border:1px solid var(--line);background:var(--nbg);margin-top:18px}}
+.mapscroll .smap{{width:2400px;max-width:none;height:auto}}
+.mapscroll.fit .smap{{width:100%}}
+.maptools .btn[aria-pressed="true"]{{background:var(--soft)}}
+.maptools button.btn{{font:inherit;font-weight:600;cursor:pointer}}
+.mapsec .sysstamp{{margin-top:14px}}
+@media print{{@page{{size:landscape;margin:8mm}}.bar,.crumb,.maptools,.maphint,.mapsec .sysstamp,footer,.lead{{display:none!important}}.mapsec{{padding:0!important}}.mapsec h1{{font-size:28px}}.mapscroll{{overflow:visible;border:0}}.mapscroll .smap{{width:100%}}.sxlegend li{{color:#16222a}}}}
+</style>
+<p class="mute maphint" style="margin:14px 0 0;font-size:15px">Shown at full size; scroll sideways, or use Fit to screen to see it all at once (text gets small).</p>
+<div class="mapscroll" id="mapscroll" tabindex="0" role="region" aria-label="Full map, scrolls sideways on small screens">{sm.svg()}</div>
+{sg._legend()}
+<script>(function(){{var b=document.getElementById('mapfit'),s=document.getElementById('mapscroll');b.addEventListener('click',function(){{var on=s.classList.toggle('fit');b.setAttribute('aria-pressed',on);b.textContent=on?'Full size':'Fit to screen';}});}})();</script>
+<p class="sysstamp">Plain names are used throughout; no file names, hosts or account details are shown. Version 2 is in verification and not yet running, so this is the design as built in the repository, {E(sm.S.STAMP)}.</p>
+</div></section></main>'''
+open(f'{out}/sophiesworld-map.html','w').write(ns['head']("Sophie's World full map, Richard Lin","Every part of Sophie's World and how they connect, on one printable sheet.","A printable full-system map of Sophie's World in an AI engineer's portfolio: every part drawn as a box in its zone, with typed connection lines in the drafting style.")+ns['nav']('home')+body+ns['footer'])
 # Frizzle's Rubric: its own page, reachable directly only
 a=AD['frizzle']
 body=f'''<main><section class="band archsec" id="arch-sec"><div class="wrap">
