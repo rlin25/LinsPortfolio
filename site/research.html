@@ -35,6 +35,18 @@ const liveObs=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.togg
 document.querySelectorAll('.flow,#iso,.mini').forEach(f=>liveObs.observe(f));
 }
 </script><script>
+window.glide=window.glide||function(scrub,N,interval,arrive){
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let v=+scrub.value||0,k=v,playing=false,held=false,raf=0,last=0;
+ const draw=()=>{if(held)return;scrub.value=v;scrub.style.setProperty('--fill',(v/N()*100)+'%')};
+ function frame(t){const dt=Math.min(64,last?t-last:16);last=t;
+  if(playing){if(v<k-.001)v=Math.min(k,v+Math.max((k-v)*dt/110,dt/interval));else if(k>=N()){v=k;draw();arrive();}else{v=Math.min(k+1,v+dt/interval);if(v>=k+1){draw();arrive()}}}
+  else{const d=k-v;v+=Math.abs(d)<.003?d:d*Math.min(1,dt/80)}
+  draw();if(playing||Math.abs(k-v)>.001)raf=requestAnimationFrame(frame);else{raf=0;last=0}}
+ const kick=()=>{if(reduce){v=k;draw();return}if(!raf){last=0;raf=requestAnimationFrame(frame)}};
+ scrub.addEventListener('pointerdown',()=>{held=true});const rel=()=>{if(!held)return;held=false;v=+scrub.value;kick()};
+ scrub.addEventListener('pointerup',rel);scrub.addEventListener('change',rel);scrub.addEventListener('pointercancel',rel);
+ return {reduce,to(n){k=n;kick()},play(p){playing=!!p&&!reduce;if(playing)kick();else{cancelAnimationFrame(raf);raf=0;last=0}}};
+};
 {
 const el=document.getElementById('archdata');
 if(el){
@@ -44,6 +56,7 @@ const $=id=>document.getElementById(id);
 const tx=s=>{const d=document.createElement('div');d.textContent=s;return d.innerHTML};
 const ICON={play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>',pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>'};
 const detail=$('archdetail'),say=$('tsay'),cnt=$('tcnt'),scrub=$('tscrub'),play=$('tplay'),prev=$('tprev'),next=$('tnext'),player=$('player'),ex=$('texpand');
+const G=glide(scrub,()=>N,2800,()=>{if(k>=N){stop();return}k++;paint()});
 const HINT='<p class="mute">Select any box to see what is inside it.</p>';
 let k=0,view='main',full=false,timer=null;
 const g=()=>full?'main':'simple';
@@ -59,7 +72,7 @@ function show(btn,quiet){
 document.querySelectorAll('.box').forEach(b=>b.addEventListener('click',()=>show(b)));
 function paint(){
  document.querySelectorAll('.box[data-d="main"],.box[data-d="simple"]').forEach(b=>{b.classList.remove('on','done');b.querySelector('.st')?.remove()});
- scrub.value=k;scrub.style.setProperty('--fill',(k/N*100)+'%');
+ G.to(k);
  prev.disabled=k<=0;next.disabled=k>=N;
  if(k===0){say.innerHTML=`<strong>${tx(T.name)}.</strong> Press play, or drag the slider, to follow it through the system.`;cnt.textContent=N+' steps';scrub.setAttribute('aria-valuetext','Start, before step 1');return}
  T.steps.slice(0,k).forEach((s,i)=>{const b=boxFor(s[0]);b.classList.add('done');let st=b.querySelector('.st');if(!st){st=document.createElement('span');st.className='st';st.setAttribute('aria-hidden','true');b.appendChild(st)}st.textContent=st.textContent?st.textContent+', '+(i+1):String(i+1)});
@@ -69,13 +82,13 @@ function paint(){
  const r=cur.getBoundingClientRect(),pb=player.getBoundingClientRect().height;
  if(r.top<70||r.bottom>innerHeight-pb-12)window.scrollBy({top:r.top-(innerHeight-pb)/2+r.height/2,behavior:reduce?'auto':'smooth'});
 }
-function stop(){clearInterval(timer);timer=null;play.innerHTML=ICON.play;play.setAttribute('aria-label','Play trace')}
+function stop(){clearInterval(timer);timer=null;G.play(false);play.innerHTML=ICON.play;play.setAttribute('aria-label','Play trace')}
 function start(){if(view!=='main')setView('main');if(k>=N)k=0;k++;paint();play.innerHTML=ICON.pause;play.setAttribute('aria-label','Pause trace');
- timer=setInterval(()=>{if(k>=N){stop();return}k++;paint();if(k>=N)stop()},2800)}
+ if(G.reduce)timer=setInterval(()=>{if(k>=N){stop();return}k++;paint();if(k>=N)stop()},2800);else{timer=1;G.play(true)}}
 play.addEventListener('click',()=>timer?stop():start());
 prev.addEventListener('click',()=>{stop();if(k>0){k--;paint()}});
 next.addEventListener('click',()=>{stop();if(k<N){k++;paint()}});
-scrub.addEventListener('input',()=>{stop();k=+scrub.value;paint()});
+scrub.addEventListener('input',()=>{stop();k=Math.round(+scrub.value);paint()});
 function grids(){$('simple').hidden=!(view==='main'&&!full);$('main').hidden=!(view==='main'&&full);const h=$('host');if(h)h.hidden=view!=='host';player.hidden=view!=='main';ex.hidden=view!=='main'}
 function setFull(f,quiet){full=f;ex.setAttribute('aria-expanded',f?'true':'false');ex.setAttribute('aria-controls',f?'main':'simple');ex.textContent=f?'Show the simple view':ex.dataset.more;grids();detail.innerHTML=HINT;document.querySelectorAll('.box').forEach(b=>b.setAttribute('aria-pressed','false'));paint();if(!quiet)setHash(f?'arch/all':'arch')}
 ex.dataset.more=ex.textContent;

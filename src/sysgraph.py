@@ -90,7 +90,7 @@ def block():
 <div class="player sxp" id="sxplayer" role="group" aria-label="Tour player">
 <div class="sxtours" role="group" aria-label="Tours"><span class="lbl">Tour:</span>{tours}</div>
 <div class="ctl"><button type="button" id="sxprev" aria-label="Previous step">{ab.ICON["prev"]}</button><button type="button" class="pp" id="sxplay" aria-label="Play tour">{ab.ICON["play"]}</button><button type="button" id="sxnext" aria-label="Next step">{ab.ICON["next"]}</button></div>
-<div class="scrub"><div class="ticks" id="sxticks" aria-hidden="true"></div><input type="range" id="sxscrub" min="0" max="1" step="1" value="0" aria-label="Tour step"></div>
+<div class="scrub"><div class="ticks" id="sxticks" aria-hidden="true"></div><input type="range" id="sxscrub" min="0" max="1" step="any" value="0" aria-label="Tour step"></div>
 <span class="cnt" id="sxcnt"></span>
 <p class="say" id="sxsay" aria-live="polite"></p></div>
 <script type="application/json" id="sysdata">{json.dumps(data).replace("</", "<\\/")}</script>
@@ -123,23 +123,24 @@ function lines(){svg.textContent='';if(getComputedStyle(svg).display==='none')re
 function go(id,hash){if(!N[id])return;render(id);if(hash)history.replaceState(null,'','#system/'+id)}
 const scrub=$('sxscrub'),play=$('sxplay'),prev=$('sxprev'),next=$('sxnext'),ICP=play.innerHTML,ICS='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>';
 tour=0;step=0;
-function paintTour(drive){const T=D.tours[tour],n=T[1].length;scrub.max=n;scrub.value=step;scrub.style.setProperty('--fill',(step/n*100)+'%');
+const G=glide(scrub,()=>D.tours[tour][1].length,5000,()=>{const n=D.tours[tour][1].length;if(step>=n){stop();return}step++;paintTour()});
+function paintTour(drive){const T=D.tours[tour],n=T[1].length;scrub.max=n;G.to(step);
  $('sxticks').innerHTML=T[1].map((_,i)=>`<i style="left:${(i+1)/n*100}%"></i>`).join('');
  document.querySelectorAll('[data-tour]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.tour===tour));
  prev.disabled=step===0;next.disabled=step===n;
  if(step===0){$('sxsay').innerHTML=`<strong>${tx(T[0])}.</strong> Press play, or drag the slider, to follow it part by part.`;$('sxcnt').textContent=n+' steps';scrub.setAttribute('aria-valuetext','Start, before step 1');return}
  const s=T[1][step-1];$('sxsay').innerHTML=`<strong>${tx(N[s[0]].label)}.</strong> ${tx(s[1])}`;$('sxcnt').textContent=`Step ${step} of ${n}`;scrub.setAttribute('aria-valuetext',`Step ${step} of ${n}: ${s[1]}`);
  if(drive!==false){go(s[0]);if(innerWidth<760)view.scrollIntoView({block:'start'});history.replaceState(null,'',`#system/tour-${tour+1}/step-${step}`)}}
-function stop(){clearInterval(timer);timer=null;play.innerHTML=ICP;play.setAttribute('aria-label','Play tour')}
-function startTour(i,s){stop();tour=i;step=s||0;paintTour()}
+function stop(){clearInterval(timer);timer=null;G.play(false);play.innerHTML=ICP;play.setAttribute('aria-label','Play tour')}
+function startTour(i,s){stop();const sw=i!==tour;tour=i;step=s||0;if(sw){G.to(step)}paintTour()}
 function endTour(){stop();if(step){step=0;paintTour(false)}}
 document.querySelectorAll('[data-tour]').forEach(b=>b.addEventListener('click',()=>startTour(+b.dataset.tour,0)));
 prev.addEventListener('click',()=>{stop();if(step>0){step--;paintTour()}});
 next.addEventListener('click',()=>{stop();if(step<D.tours[tour][1].length){step++;paintTour()}});
-scrub.addEventListener('input',()=>{stop();step=+scrub.value;paintTour()});
+scrub.addEventListener('input',()=>{stop();step=Math.round(+scrub.value);paintTour()});
 play.addEventListener('click',()=>{if(timer){stop();return}const n=D.tours[tour][1].length;if(step>=n)step=0;step++;paintTour();
  play.innerHTML=ICS;play.setAttribute('aria-label','Pause tour');
- timer=setInterval(()=>{if(step<n){step++;paintTour()}if(step>=n)stop()},5000)});
+ if(G.reduce)timer=setInterval(()=>{if(step<n){step++;paintTour()}if(step>=n)stop()},5000);else{timer=1;G.play(true)}});
 document.querySelectorAll('#sxparts [data-id]').forEach(b=>b.addEventListener('click',()=>{endTour();go(b.dataset.id,true);if(innerWidth<900){$('sxparts').open=false;view.scrollIntoView({block:'start'})}}));
 let shown=false;function show(v){if(!shown)paintTour(false);sec.hidden=!v;open.setAttribute('aria-expanded',v);open.textContent=v?'Hide the full system':`Explore the full system (${D.nodes.length} parts)`;if(v){if(innerWidth<900)$('sxparts').open=false;if(!shown){shown=true;render(cur)}else lines()}}
 open.addEventListener('click',()=>{const v=sec.hidden;show(v);history.replaceState(null,'',v?'#system':'#arch');if(v)sec.scrollIntoView({block:'start'})});
