@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PrismForge AI, Richard Lin</title>
+<meta name="claude:search" content="Project page for PrismForge AI in an AI engineer&#x27;s portfolio. A write-up with key figures, stack and links, then a full architecture diagram of clickable boxes on a faint teal grid with a media-style playback bar that steps a request through the system.">
+<meta name="description" content="Reads a due-diligence data room and writes a risk report. It handles the mechanical reading so a deal team can spend its time on judgment.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head><body><header class="bar"><div class="wrap">
+<strong><a href="index.html">Richard Lin</a></strong>
+<nav aria-label="Sections"><ul class="scroll nav"><li><a href="delphi.html">Delphi&#x27;s Vision</a></li><li><a href="huginn.html">Huginn&#x27;s Message</a></li><li><a href="lokiswand.html">Loki&#x27;s Wand</a></li><li><a href="index.html#sophiesworld">Sophie&#x27;s World</a></li><li><a href="index.html#contact">Contact</a></li></ul></nav></div></header><main><section class="band" id="prismforge"><div class="wrap">
+<p class="crumb"><a href="index.html">← All projects</a></p>
+<div class="intro"><span class="chip">Architecture write-up · demo offline</span><h1 style="margin-bottom:14px">PrismForge AI</h1><dl class="pbr"><div><dt>Problem</dt><dd>A due-diligence data room holds hundreds of documents, and reading them all for risk is slow, mechanical work.</dd></div><div><dt>What I built</dt><dd>A LangGraph map-reduce that reads every chunk against every risk lens in parallel, then writes one report.</dd></div><div><dt>Result</dt><dd>A risk report with a verbatim quote and a 1 to 10 score on every finding, plus a list of files that produced none. The demo is offline while its server is stopped.</dd></div></dl><p>Rather than one fixed template, a fast model decides which kinds of risk each document carries, then the work fans out across every chunk and every risk lens in parallel. The final report flags any document that produced no findings, so gaps are visible instead of silent. The sample run uses a real 10-K and purchase agreement from SEC EDGAR. Runs in Docker with a Streamlit interface; the hosted demo is switched off.</p>
+<div class="figs"><div><b>3</b><span>models: router, workers, synthesis</span></div><div><b>500</b><span>top findings kept for synthesis, with a warning if cut</span></div><div><b>1–10</b><span>liability score on every finding</span></div></div><p class="meta">Python · LangGraph map-reduce with Send · Gemini 2.5 Flash · Claude Haiku 4.5 and Sonnet 4 · Pydantic structured output · Streamlit · Docker</p><div class="links"><a href="https://github.com/rlin25/PrismForgeAI">Code on GitHub</a><a href="#arch">See how it works ↓</a></div></div>
+</div></section><section class="band archsec" id="arch-sec"><div class="wrap"><h2>How it works</h2><p class="lead">A LangGraph map-reduce: a parent graph crawls the data room and dispatches one subgraph per document, each fanning out workers across every chunk and risk lens, before a single synthesis call.</p><div class="archtop"><p class="src" id="archsrc">Drawn from pipeline.py, app.py, preprocess.py and the Dockerfile in the public repository. Select a box to open it, or press play to step through the traced path.</p><div class="vctl"><button type="button" class="expand" id="texpand" aria-expanded="false" aria-controls="main">Show all 11 components</button></div></div><div class="archframe grid"><div class="grid arch" style="--cols:4" id="simple" role="group" aria-label="System overview diagram"><div class="layer"><h3>Interface</h3><button type="button" class="box" data-d="simple" data-id="L0" aria-pressed="false" aria-controls="archdetail"><span class="t">Streamlit app</span><small>live progress</small></button></div><div class="layer"><h3>Parent graph</h3><button type="button" class="box" data-d="simple" data-id="L1" aria-pressed="false" aria-controls="archdetail"><span class="t">2 parts</span><small>Directory crawler, Dispatch</small></button></div><div class="layer"><h3>Document subgraph</h3><button type="button" class="box" data-d="simple" data-id="L2" aria-pressed="false" aria-controls="archdetail"><span class="t">5 parts</span><small>Router, Chunker, Fan-out and 2 more</small></button></div><div class="layer"><h3>Synthesis</h3><button type="button" class="box" data-d="simple" data-id="L3" aria-pressed="false" aria-controls="archdetail"><span class="t">3 parts</span><small>Blind-spot check, Compress, Synthesis</small></button></div></div><div class="grid arch" style="--cols:4" id="main" role="group" aria-label="System, every component diagram" hidden><div class="layer"><h3>Interface</h3><button type="button" class="box" data-d="main" data-id="ui" aria-pressed="false" aria-controls="archdetail"><span class="t">Streamlit app</span><small>live progress</small></button></div><div class="layer"><h3>Parent graph</h3><button type="button" class="box" data-d="main" data-id="crawl" aria-pressed="false" aria-controls="archdetail"><span class="t">Directory crawler</span><small>list the data room</small></button><button type="button" class="box" data-d="main" data-id="dispatch" aria-pressed="false" aria-controls="archdetail"><span class="t">Dispatch</span><small>one subgraph per document</small></button></div><div class="layer"><h3>Document subgraph</h3><button type="button" class="box" data-d="main" data-id="router" aria-pressed="false" aria-controls="archdetail"><span class="t">Router</span><small>Gemini 2.5 Flash</small></button><button type="button" class="box" data-d="main" data-id="chunk" aria-pressed="false" aria-controls="archdetail"><span class="t">Chunker</span><small>4,000 characters, 800 overlap</small></button><button type="button" class="box" data-d="main" data-id="fan" aria-pressed="false" aria-controls="archdetail"><span class="t">Fan-out</span><small>chunk × lens</small></button><button type="button" class="box" data-d="main" data-id="workers" aria-pressed="false" aria-controls="archdetail"><span class="t">Extraction workers</span><small>Claude Haiku 4.5</small></button><button type="button" class="box" data-d="main" data-id="handoff" aria-pressed="false" aria-controls="archdetail"><span class="t">Handoff</span><small>back to the parent</small></button></div><div class="layer"><h3>Synthesis</h3><button type="button" class="box" data-d="main" data-id="blind" aria-pressed="false" aria-controls="archdetail"><span class="t">Blind-spot check</span><small>plain Python</small></button><button type="button" class="box" data-d="main" data-id="compress" aria-pressed="false" aria-controls="archdetail"><span class="t">Compress</span><small>top 500 by score</small></button><button type="button" class="box" data-d="main" data-id="sonnet" aria-pressed="false" aria-controls="archdetail"><span class="t">Synthesis</span><small>Claude Sonnet 4</small></button></div></div><div class="player" id="player" role="group" aria-label="Trace player: One document">
+<div class="ctl"><button type="button" id="tprev" aria-label="Previous step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button><button type="button" class="pp" id="tplay" aria-label="Play trace"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button><button type="button" id="tnext" aria-label="Next step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button></div>
+<div class="scrub"><div class="ticks" aria-hidden="true"><i style="left:9.091%"></i><i style="left:18.182%"></i><i style="left:27.273%"></i><i style="left:36.364%"></i><i style="left:45.455%"></i><i style="left:54.545%"></i><i style="left:63.636%"></i><i style="left:72.727%"></i><i style="left:81.818%"></i><i style="left:90.909%"></i><i style="left:100.000%"></i></div><input type="range" id="tscrub" min="0" max="11" step="1" value="0" aria-label="Trace step"></div>
+<span class="cnt" id="tcnt">11 steps</span>
+<p class="say" id="tsay" aria-live="polite"></p></div><div class="detail" id="archdetail" aria-live="polite"><p class="mute">Select any box to see what is inside it.</p></div></div><p class="hostnote"><strong>Where it runs.</strong> Ran as one Docker container on a single AWS EC2 instance, with port 80 mapped to Streamlit. The instance is currently stopped.</p><script type="application/json" id="archdata">{"boxes": {"main": {"ui": ["Streamlit app", "live progress", ["Stage diagram, per-file topology and a running log", "Runs the graph on a persistent event loop"]], "crawl": ["Directory crawler", "list the data room", ["Every file becomes a subgraph"]], "dispatch": ["Dispatch", "one subgraph per document", ["LangGraph Send"]], "router": ["Router", "Gemini 2.5 Flash", ["Picks risk lenses for this document", "Structured output"]], "chunk": ["Chunker", "4,000 characters, 800 overlap", ["One splitter for the whole run"]], "fan": ["Fan-out", "chunk \u00d7 lens", ["One Send per pair, all concurrent"]], "workers": ["Extraction workers", "Claude Haiku 4.5", ["Entity, verbatim quote, 1\u201310 liability score, cross-document links", "Rate limits: wait 15 s, then 30 s, then give up"]], "handoff": ["Handoff", "back to the parent", ["Local findings join the global inbox"]], "blind": ["Blind-spot check", "plain Python", ["Lists files that produced no findings"]], "compress": ["Compress", "top 500 by score", ["Adds a warning to the report if anything was cut"]], "sonnet": ["Synthesis", "Claude Sonnet 4", ["One long-context call writes the Markdown report"]]}, "simple": {"L0": ["Streamlit app", "live progress", ["Stage diagram, per-file topology and a running log", "Runs the graph on a persistent event loop"]], "L1": ["Parent graph", "Directory crawler, Dispatch", ["Directory crawler: list the data room", "Dispatch: one subgraph per document"]], "L2": ["Document subgraph", "Router, Chunker, Fan-out and 2 more", ["Router: Gemini 2.5 Flash", "Chunker: 4,000 characters, 800 overlap", "Fan-out: chunk \u00d7 lens", "Extraction workers: Claude Haiku 4.5", "Handoff: back to the parent"]], "L3": ["Synthesis", "Blind-spot check, Compress, Synthesis", ["Blind-spot check: plain Python", "Compress: top 500 by score", "Synthesis: Claude Sonnet 4"]]}}, "trace": {"name": "One document", "steps": [["crawl", "The crawler finds the HP purchase agreement in the data room."], ["dispatch", "It gets its own subgraph."], ["router", "Gemini picks lenses for it, such as IP ownership and liability cap."], ["chunk", "The text is split into overlapping chunks."], ["fan", "Every chunk is paired with every lens."], ["workers", "Haiku workers extract findings in parallel, each with a verbatim quote and a score."], ["handoff", "The findings join the global inbox."], ["blind", "Any file with no findings is flagged as a blind spot."], ["compress", "Findings are ranked; the top 500 go forward."], ["sonnet", "Sonnet writes the risk report."], ["ui", "The report appears in the Streamlit app."]]}, "hostnote": "", "lmap": {"ui": "L0", "crawl": "L1", "dispatch": "L1", "router": "L2", "chunk": "L2", "fan": "L2", "workers": "L2", "handoff": "L2", "blind": "L3", "compress": "L3", "sonnet": "L3"}}</script></div></section><section class="band" id="hire"><div class="wrap strip"><h2>Need something like this built?</h2><div class="btns" style="margin:0"><a class="btn p" href="https://www.upwork.com/freelancers/~01cc539f3f493d02fb">Hire me on Upwork</a><a class="btn" href="index.html#contact">Other ways to reach me</a></div></div></section><section class="band" style="padding-block:28px"><div class="wrap next"><a href="huginn.html">← Huginn&#x27;s Message</a><a href="lokiswand.html">Loki&#x27;s Wand →</a></div></section></main><footer class="band" style="padding-block:28px"><div class="wrap">Figures checked against each repository in December 2026.</div></footer><script>
+{
+const set=i=>document.querySelectorAll('#sophiesworld [data-i]').forEach(e=>e.classList.toggle('on',e.dataset.i==i));
+if(document.getElementById('sophiesworld')){set(0);const stepObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)set(e.target.dataset.i)}),{rootMargin:'-45% 0px -45% 0px'});document.querySelectorAll('#sophiesworld .copy').forEach(c=>stepObs.observe(c));}
+const liveObs=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('live',e.isIntersecting)),{threshold:.15});
+document.querySelectorAll('.flow,#iso,.mini').forEach(f=>liveObs.observe(f));
+}
+</script><script>
+{
+const el=document.getElementById('archdata');
+if(el){
+const D=JSON.parse(el.textContent),T=D.trace,N=T.steps.length,L=D.lmap;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=id=>document.getElementById(id);
+const tx=s=>{const d=document.createElement('div');d.textContent=s;return d.innerHTML};
+const ICON={play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>',pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>'};
+const detail=$('archdetail'),say=$('tsay'),cnt=$('tcnt'),scrub=$('tscrub'),play=$('tplay'),prev=$('tprev'),next=$('tnext'),player=$('player'),ex=$('texpand');
+const HINT='<p class="mute">Select any box to see what is inside it.</p>';
+let k=0,view='main',full=false,timer=null;
+const g=()=>full?'main':'simple';
+const setHash=h=>history.replaceState(null,'',h?'#'+h:location.pathname+location.search);
+const boxFor=id=>document.querySelector(`.box[data-d="${g()}"][data-id="${full?id:L[id]}"]`);
+function show(btn,quiet){
+ const did=btn.dataset.d,id=btn.dataset.id,info=D.boxes[did][id];
+ document.querySelectorAll('.box').forEach(b=>b.setAttribute('aria-pressed',b===btn?'true':'false'));
+ const steps=did==='host'?[]:T.steps.map((s,i)=>(did==='main'?s[0]:L[s[0]])===id?i+1:0).filter(Boolean);
+ detail.innerHTML=`<h4>${tx(info[0])}</h4><p class="mute">${tx(info[1])}</p>`+(info[2].length?`<ul>${info[2].map(x=>`<li>${tx(x)}</li>`).join('')}</ul>`:'')+(steps.length?`<p class="mute" style="margin-top:8px">Step ${steps.join(', ')} of the traced path.</p>`:'');
+ if(!quiet)setHash(did==='host'?'hosting/'+id:did==='main'?'arch/'+id:'arch');
+}
+document.querySelectorAll('.box').forEach(b=>b.addEventListener('click',()=>show(b)));
+function paint(){
+ document.querySelectorAll('.box[data-d="main"],.box[data-d="simple"]').forEach(b=>{b.classList.remove('on','done');b.querySelector('.st')?.remove()});
+ scrub.value=k;scrub.style.setProperty('--fill',(k/N*100)+'%');
+ prev.disabled=k<=0;next.disabled=k>=N;
+ if(k===0){say.innerHTML=`<strong>${tx(T.name)}.</strong> Press play, or drag the slider, to follow it through the system.`;cnt.textContent=N+' steps';scrub.setAttribute('aria-valuetext','Start, before step 1');return}
+ T.steps.slice(0,k).forEach((s,i)=>{const b=boxFor(s[0]);b.classList.add('done');let st=b.querySelector('.st');if(!st){st=document.createElement('span');st.className='st';st.setAttribute('aria-hidden','true');b.appendChild(st)}st.textContent=st.textContent?st.textContent+', '+(i+1):String(i+1)});
+ const cur=boxFor(T.steps[k-1][0]);cur.classList.remove('done');cur.classList.add('on');
+ say.textContent=T.steps[k-1][1];cnt.textContent=`Step ${k} of ${N}`;
+ scrub.setAttribute('aria-valuetext',`Step ${k} of ${N}: ${T.steps[k-1][1]}`);
+ const r=cur.getBoundingClientRect(),pb=player.getBoundingClientRect().height;
+ if(r.top<70||r.bottom>innerHeight-pb-12)window.scrollBy({top:r.top-(innerHeight-pb)/2+r.height/2,behavior:reduce?'auto':'smooth'});
+}
+function stop(){clearInterval(timer);timer=null;play.innerHTML=ICON.play;play.setAttribute('aria-label','Play trace')}
+function start(){if(view!=='main')setView('main');if(k>=N)k=0;k++;paint();play.innerHTML=ICON.pause;play.setAttribute('aria-label','Pause trace');
+ timer=setInterval(()=>{if(k>=N){stop();return}k++;paint();if(k>=N)stop()},2800)}
+play.addEventListener('click',()=>timer?stop():start());
+prev.addEventListener('click',()=>{stop();if(k>0){k--;paint()}});
+next.addEventListener('click',()=>{stop();if(k<N){k++;paint()}});
+scrub.addEventListener('input',()=>{stop();k=+scrub.value;paint()});
+function grids(){$('simple').hidden=!(view==='main'&&!full);$('main').hidden=!(view==='main'&&full);const h=$('host');if(h)h.hidden=view!=='host';player.hidden=view!=='main';ex.hidden=view!=='main'}
+function setFull(f,quiet){full=f;ex.setAttribute('aria-expanded',f?'true':'false');ex.setAttribute('aria-controls',f?'main':'simple');ex.textContent=f?'Show the simple view':ex.dataset.more;grids();detail.innerHTML=HINT;document.querySelectorAll('.box').forEach(b=>b.setAttribute('aria-pressed','false'));paint();if(!quiet)setHash(f?'arch/all':'arch')}
+ex.dataset.more=ex.textContent;
+ex.addEventListener('click',()=>setFull(!full));
+function setView(v,quiet){
+ view=v;document.querySelectorAll('.views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v?'true':'false'));
+ grids();
+ if(v==='host'){stop();detail.innerHTML=`<p class="mute">${tx(D.hostnote)} Select any box to see what is inside it.</p>`}else detail.innerHTML=HINT;
+ document.querySelectorAll('.box').forEach(b=>b.setAttribute('aria-pressed','false'));
+ if(!quiet)setHash(v==='host'?'hosting':'arch');
+}
+document.querySelectorAll('.views button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.v)));
+paint();
+function fromHash(){
+ const m=location.hash.slice(1).split('/');
+ if(m[0]==='hosting'&&$('host')){setView('host',true);if(m[1]){const b=document.querySelector(`.box[data-d="host"][data-id="${CSS.escape(m[1])}"]`);if(b)show(b,true)}}
+ else if(m[0]==='arch'){setView('main',true);
+  if(m[1]&&/^step-\d+$/.test(m[1])){k=Math.min(N,+m[1].slice(5));paint()}
+  else if(m[1]==='all')setFull(true,true);
+  else if(m[1]){const b=document.querySelector(`.box[data-d="main"][data-id="${CSS.escape(m[1])}"]`);if(b){setFull(true,true);show(b,true)}}}
+ else return;
+ $('arch-sec')?.scrollIntoView({block:'start'});
+}
+fromHash();addEventListener('hashchange',fromHash);
+}
+}
+</script>
+</body></html>

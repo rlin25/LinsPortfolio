@@ -1,0 +1,272 @@
+[
+ {
+  "id": "delphi",
+  "title": "Delphi's Vision",
+  "chip": "Live demo",
+  "lead": "A live decision observatory. When someone says \"actually, let's push the launch back a month\", it finds the past decision being changed, proposes the new version as a ghost, and waits for a person to approve before the decision graph moves.",
+  "body": "Messages come from a real Slack channel, with Approve and Reject buttons, or from a simulated team chat. Each visitor to the sandbox gets a private copy of a fictional startup's six months of decisions.",
+  "figs": [
+   [
+    "761",
+    "passing tests, run in CI on every change"
+   ],
+   [
+    "10 min",
+    "countdown on every proposed change"
+   ],
+   [
+    "~1 s",
+    "from approval to the graph updating on screen"
+   ]
+  ],
+  "meta": "Next.js 16, React 19, React Flow · FastAPI, Postgres, Redis and Celery · Claude · Hindsight agent memory · Slack app · Docker Compose",
+  "links": [
+   [
+    "Try the live sandbox",
+    "https://richardslin.com/delphisvision"
+   ],
+   [
+    "Code on GitHub",
+    "https://github.com/rlin25/DelphisVision"
+   ]
+  ],
+  "cap": "Path of one message",
+  "flow": [
+   {
+    "t": "Slack or simulated chat",
+    "d": "both share one ingest path"
+   },
+   {
+    "t": "Memory recall",
+    "d": "Hindsight finds the 3 likeliest decisions; Postgres keeps active ones",
+    "side": "If recall is slow or down, every active decision is used, so a message never waits."
+   },
+   {
+    "t": "One classifier call",
+    "d": "new, revision, cancellation or not a decision · checked against a JSON Schema"
+   },
+   {
+    "t": "Ghost proposal",
+    "d": "dashed next version, with an adversary model's one-line challenge"
+   },
+   {
+    "t": "Human approves or rejects",
+    "d": "nothing moves until someone does"
+   },
+   {
+    "t": "Graph updates live",
+    "d": "one Postgres transaction, pushed by server-sent events"
+   }
+  ],
+  "pbr": [
+   "Teams make decisions in Slack and chat, then quietly reverse them, and soon nobody can find what was decided or why.",
+   "A live decision graph. It spots a message that changes a past decision, proposes the update, and waits for a person to approve it.",
+   "A public sandbox anyone can try, and 761 tests that run in CI on every change."
+  ]
+ },
+ {
+  "id": "huginn",
+  "title": "Huginn's Message",
+  "chip": "Interactive demo",
+  "lead": "An agent that sorts failed or mismatched stock trades: it decides whether each one can be fixed automatically or must go to a person, and backs that call with real FINRA and SEC rules.",
+  "body": "Built design-first: the interface contract, architecture and locked decision log came before any code. Version 2 replaced synthetic procedures with six real regulatory documents and a four-factor scoring rubric. The demo page runs five scenarios through a live Claude call that simulates the pipeline; the full system is a FastAPI service.",
+  "figs": [
+   [
+    "6",
+    "real FINRA and SEC documents"
+   ],
+   [
+    "0.75",
+    "confidence needed to auto-resolve"
+   ],
+   [
+    "3",
+    "paths: auto, escalate, fast exit"
+   ]
+  ],
+  "meta": "Python · FastAPI · LangGraph · ChromaDB · Claude · Pydantic · SQLite and JSONL audit log",
+  "links": [
+   [
+    "Open the interactive demo",
+    "https://rlin25.github.io/HuginnsMessage/"
+   ],
+   [
+    "Code on GitHub",
+    "https://github.com/rlin25/HuginnsMessage"
+   ]
+  ],
+  "cap": "LangGraph state machine",
+  "flow": [
+   {
+    "t": "POST /exceptions",
+    "d": "Pydantic validation, 422 on bad input"
+   },
+   {
+    "t": "Classify",
+    "d": "keyword scan of the description",
+    "side": "Sanctions, AML, buy-in or sell-out skip straight to a human."
+   },
+   {
+    "t": "Retrieve",
+    "d": "ChromaDB · semantic pass, then a cross-reference pass"
+   },
+   {
+    "t": "Reason",
+    "d": "Claude scores four factors against the rule text"
+   },
+   {
+    "lab": "One or the other",
+    "par": [
+     {
+      "t": "Auto-resolve",
+      "d": "score ≥ 0.75"
+     },
+     {
+      "t": "Escalate",
+      "d": "score < 0.75, with reason"
+     }
+    ]
+   },
+   {
+    "t": "Audit log",
+    "d": "every decision recorded in full"
+   }
+  ],
+  "pbr": [
+   "Failed or mismatched stock trades pile up, and each one needs a rule lookup before anyone knows whether it is safe to fix.",
+   "An agent that finds the relevant FINRA and SEC rules, scores its confidence, and fixes a break itself only above 0.75. Everything else goes to a person.",
+   "An interactive demo that runs five sample trade breaks through a simulation of the pipeline. The full service, now offline, logged every decision to an audit trail."
+  ]
+ },
+ {
+  "id": "prismforge",
+  "title": "PrismForge AI",
+  "chip": "Architecture write-up · demo offline",
+  "lead": "Reads a due-diligence data room and writes a risk report. It handles the mechanical reading so a deal team can spend its time on judgment.",
+  "body": "Rather than one fixed template, a fast model decides which kinds of risk each document carries, then the work fans out across every chunk and every risk lens in parallel. The final report flags any document that produced no findings, so gaps are visible instead of silent. The sample run uses a real 10-K and purchase agreement from SEC EDGAR. Runs in Docker with a Streamlit interface; the hosted demo is switched off.",
+  "figs": [
+   [
+    "3",
+    "models: router, workers, synthesis"
+   ],
+   [
+    "500",
+    "top findings kept for synthesis, with a warning if cut"
+   ],
+   [
+    "1–10",
+    "liability score on every finding"
+   ]
+  ],
+  "meta": "Python · LangGraph map-reduce with Send · Gemini 2.5 Flash · Claude Haiku 4.5 and Sonnet 4 · Pydantic structured output · Streamlit · Docker",
+  "links": [
+   [
+    "Code on GitHub",
+    "https://github.com/rlin25/PrismForgeAI"
+   ]
+  ],
+  "cap": "LangGraph fan-out and synthesis",
+  "flow": [
+   {
+    "t": "Data room",
+    "d": "a folder of contracts and filings"
+   },
+   {
+    "t": "Router per document",
+    "d": "Gemini 2.5 Flash picks risk lenses: IP, licensing, liability cap, change of control…"
+   },
+   {
+    "t": "Chunk",
+    "d": "4,000 characters with 800 overlap"
+   },
+   {
+    "t": "One worker per chunk × lens",
+    "d": "Claude Haiku 4.5 · entity, verbatim quote, 1–10 score",
+    "side": "Rate-limited calls wait and retry twice before giving up."
+   },
+   {
+    "t": "Synthesis",
+    "d": "Claude Sonnet 4 · flags blind spots, keeps the top 500 findings"
+   },
+   {
+    "t": "Risk report",
+    "d": "Markdown, sorted by liability"
+   }
+  ],
+  "pbr": [
+   "A due-diligence data room holds hundreds of documents, and reading them all for risk is slow, mechanical work.",
+   "A LangGraph map-reduce that reads every chunk against every risk lens in parallel, then writes one report.",
+   "A risk report with a verbatim quote and a 1 to 10 score on every finding, plus a list of files that produced none. The demo is offline while its server is stopped."
+  ]
+ },
+ {
+  "id": "lokiswand",
+  "title": "Loki's Wand",
+  "chip": "n8n automation",
+  "lead": "A job-application pipeline: paste a job description into a form and it lands on an Airtable board with a fit verdict and the reasoning behind it.",
+  "body": "Two model calls argue opposite sides, one for fit and one for risk, and a third reconciles them into one of four verdicts. Every way it can fail has its own Slack alert, and a failed synthesis still saves a partial record. A second workflow sends follow-up nudges at day 7 and day 14.",
+  "figs": [
+   [
+    "25",
+    "nodes in the main workflow"
+   ],
+   [
+    "5",
+    "failure branches, each with a Slack alert"
+   ],
+   [
+    "4",
+    "fixed verdicts, from Strong fit to Do not apply"
+   ]
+  ],
+  "meta": "n8n · Claude · Airtable · Slack · scheduled workflows",
+  "links": [
+   [
+    "Workflows on GitHub",
+    "https://github.com/rlin25/LokisWand"
+   ]
+  ],
+  "cap": "Main workflow",
+  "flow": [
+   {
+    "t": "Form trigger",
+    "d": "paste a job description"
+   },
+   {
+    "t": "Extract metadata",
+    "d": "Claude pulls company, role, location, type"
+   },
+   {
+    "t": "Duplicate check",
+    "d": "against the Airtable board",
+    "side": "Bad metadata or a duplicate stops the run with a Slack message."
+   },
+   {
+    "lab": "In parallel",
+    "par": [
+     {
+      "t": "Fit signals",
+      "d": "Claude, instance A"
+     },
+     {
+      "t": "Risk signals",
+      "d": "Claude, instance B"
+     }
+    ]
+   },
+   {
+    "t": "Synthesis",
+    "d": "Strong, Moderate, Weak or Do not apply"
+   },
+   {
+    "t": "Airtable board",
+    "d": "plus daily 9 AM follow-up nudges"
+   }
+  ],
+  "pbr": [
+   "Weighing each job post against a candidate's profile takes time, and follow-ups slip through the cracks.",
+   "An n8n pipeline in which two Claude assessments, one for fit and one for risk, are reconciled into a single verdict and saved to Airtable.",
+   "One paste produces a scored card with its reasoning. All 5 failure paths alert Slack, and follow-ups go out on day 7 and day 14."
+  ]
+ }
+]

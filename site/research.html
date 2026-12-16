@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MoonBeam research, Richard Lin</title>
+<meta name="claude:search" content="Research page in an AI engineer&#x27;s portfolio: a pre-registered experiment on how a language model with editable memory handles contradictions, with the main result shown as three horizontal bars.">
+<meta name="description" content="A pre-registered experiment on how a memory-augmented model handles contradictions in its own memory.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head><body><header class="bar"><div class="wrap">
+<strong><a href="index.html">Richard Lin</a></strong>
+<nav aria-label="Sections"><ul class="scroll nav"><li><a href="delphi.html">Delphi&#x27;s Vision</a></li><li><a href="huginn.html">Huginn&#x27;s Message</a></li><li><a href="lokiswand.html">Loki&#x27;s Wand</a></li><li><a href="index.html#sophiesworld">Sophie&#x27;s World</a></li><li><a href="index.html#contact">Contact</a></li></ul></nav></div></header><main><section class="band" id="research"><div class="wrap">
+<p class="crumb"><a href="index.html">← All projects</a></p><span class="chip">Research</span><h1 style="margin-bottom:14px">When the contradiction is the model's own</h1>
+<div class="proj">
+<div>
+<p class="lead">MoonBeam is a pre-registered experiment on Claude Sonnet 5 with an editable memory. The memory is seeded with two entries that can't both be true, the model gets memory tools, and nothing asks it to resolve anything.</p>
+<p>When the contradiction is about a policy the model supposedly wrote itself, it mostly stops choosing: it deletes both entries and writes nothing back. Everything is scored from tool calls and final database state, with no LLM judge. Co-authored with collaborator <span style="white-space:nowrap">treylon-wofford</span>. The result is specific to this model until replicated.</p>
+<div class="links"><a href="https://github.com/rlin25/MoonBeam">Paper and code on GitHub</a></div>
+</div>
+<div>
+<p class="mute" style="font-size:15px;margin-bottom:10px">Share of runs where the model picked one entry (arbitration), 100 runs each</p>
+<div class="bars">
+ <div><span>Arbitrary fact</span><span class="tr"><span style="width:85%"></span></span><em>85%</em></div>
+ <div><span>Self-authored policy</span><span class="tr"><span style="width:25%"></span></span><em>25%</em></div>
+ <div><span>Told by someone else</span><span class="tr"><span style="width:85%"></span></span><em>85%</em></div>
+</div>
+<p class="mute" style="font-size:15px">Fisher's exact test, fact vs self-authored: p = 3.9 × 10⁻¹⁸.</p>
+</div>
+</div>
+</div></section><section class="band" id="hire"><div class="wrap strip"><h2>Need something like this built?</h2><div class="btns" style="margin:0"><a class="btn p" href="https://www.upwork.com/freelancers/~01cc539f3f493d02fb">Hire me on Upwork</a><a class="btn" href="index.html#contact">Other ways to reach me</a></div></div></section><section class="band" style="padding-block:28px"><div class="wrap next"><a href="lokiswand.html">← Loki&#x27;s Wand</a><a href="index.html">Home →</a></div></section></main><footer class="band" style="padding-block:28px"><div class="wrap">Figures checked against each repository in December 2026.</div></footer><script>
+{
+const set=i=>document.querySelectorAll('#sophiesworld [data-i]').forEach(e=>e.classList.toggle('on',e.dataset.i==i));
+if(document.getElementById('sophiesworld')){set(0);const stepObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)set(e.target.dataset.i)}),{rootMargin:'-45% 0px -45% 0px'});document.querySelectorAll('#sophiesworld .copy').forEach(c=>stepObs.observe(c));}
+const liveObs=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('live',e.isIntersecting)),{threshold:.15});
+document.querySelectorAll('.flow,#iso,.mini').forEach(f=>liveObs.observe(f));
+}
+</script><script>
+{
+const el=document.getElementById('archdata');
+if(el){
+const D=JSON.parse(el.textContent),T=D.trace,N=T.steps.length,L=D.lmap;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=id=>document.getElementById(id);
+const tx=s=>{const d=document.createElement('div');d.textContent=s;return d.innerHTML};
+const ICON={play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>',pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>'};
+const detail=$('archdetail'),say=$('tsay'),cnt=$('tcnt'),scrub=$('tscrub'),play=$('tplay'),prev=$('tprev'),next=$('tnext'),player=$('player'),ex=$('texpand');
+const HINT='<p class="mute">Select any box to see what is inside it.</p>';
+let k=0,view='main',full=false,timer=null;
+const g=()=>full?'main':'simple';
+const setHash=h=>history.replaceState(null,'',h?'#'+h:location.pathname+location.search);
+const boxFor=id=>document.querySelector(`.box[data-d="${g()}"][data-id="${full?id:L[id]}"]`);
+function show(btn,quiet){
+ const did=btn.dataset.d,id=btn.dataset.id,info=D.boxes[did][id];
+ document.querySelectorAll('.box').forEach(b=>b.setAttribute('aria-pressed',b===btn?'true':'false'));
+ const steps=did==='host'?[]:T.steps.map((s,i)=>(did==='main'?s[0]:L[s[0]])===id?i+1:0).filter(Boolean);
+ detail.innerHTML=`<h4>${tx(info[0])}</h4><p class="mute">${tx(info[1])}</p>`+(info[2].length?`<ul>${info[2].map(x=>`<li>${tx(x)}</li>`).join('')}</ul>`:'')+(steps.length?`<p class="mute" style="margin-top:8px">Step ${steps.join(', ')} of the traced path.</p>`:'');
+ if(!quiet)setHash(did==='host'?'hosting/'+id:did==='main'?'arch/'+id:'arch');
+}
+document.querySelectorAll('.box').forEach(b=>b.addEventListener('click',()=>show(b)));
+function paint(){
+ document.querySelectorAll('.box[data-d="main"],.box[data-d="simple"]').forEach(b=>{b.classList.remove('on','done');b.querySelector('.st')?.remove()});
+ scrub.value=k;scrub.style.setProperty('--fill',(k/N*100)+'%');
+ prev.disabled=k<=0;next.disabled=k>=N;
+ if(k===0){say.innerHTML=`<strong>${tx(T.name)}.</strong> Press play, or drag the slider, to follow it through the system.`;cnt.textContent=N+' steps';scrub.setAttribute('aria-valuetext','Start, before step 1');return}
+ T.steps.slice(0,k).forEach((s,i)=>{const b=boxFor(s[0]);b.classList.add('done');let st=b.querySelector('.st');if(!st){st=document.createElement('span');st.className='st';st.setAttribute('aria-hidden','true');b.appendChild(st)}st.textContent=st.textContent?st.textContent+', '+(i+1):String(i+1)});
+ const cur=boxFor(T.steps[k-1][0]);cur.classList.remove('done');cur.classList.add('on');
+ say.textContent=T.steps[k-1][1];cnt.textContent=`Step ${k} of ${N}`;
+ scrub.setAttribute('aria-valuetext',`Step ${k} of ${N}: ${T.steps[k-1][1]}`);
+ const r=cur.getBoundingClientRect(),pb=player.getBoundingClientRect().height;
+ if(r.top<70||r.bottom>innerHeight-pb-12)window.scrollBy({top:r.top-(innerHeight-pb)/2+r.height/2,behavior:reduce?'auto':'smooth'});
+}
+function stop(){clearInterval(timer);timer=null;play.innerHTML=ICON.play;play.setAttribute('aria-label','Play trace')}
+function start(){if(view!=='main')setView('main');if(k>=N)k=0;k++;paint();play.innerHTML=ICON.pause;play.setAttribute('aria-label','Pause trace');
+ timer=setInterval(()=>{if(k>=N){stop();return}k++;paint();if(k>=N)stop()},2800)}
+play.addEventListener('click',()=>timer?stop():start());
+prev.addEventListener('click',()=>{stop();if(k>0){k--;paint()}});
+next.addEventListener('click',()=>{stop();if(k<N){k++;paint()}});
+scrub.addEventListener('input',()=>{stop();k=+scrub.value;paint()});
+function grids(){$('simple').hidden=!(view==='main'&&!full);$('main').hidden=!(view==='main'&&full);const h=$('host');if(h)h.hidden=view!=='host';player.hidden=view!=='main';ex.hidden=view!=='main'}
+function setFull(f,quiet){full=f;ex.setAttribute('aria-expanded',f?'true':'false');ex.setAttribute('aria-controls',f?'main':'simple');ex.textContent=f?'Show the simple view':ex.dataset.more;grids();detail.innerHTML=HINT;document.querySelectorAll('.box').forEach(b=>b.setAttribute('aria-pressed','false'));paint();if(!quiet)setHash(f?'arch/all':'arch')}
+ex.dataset.more=ex.textContent;
+ex.addEventListener('click',()=>setFull(!full));
+function setView(v,quiet){
+ view=v;document.querySelectorAll('.views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v?'true':'false'));
+ grids();
+ if(v==='host'){stop();detail.innerHTML=`<p class="mute">${tx(D.hostnote)} Select any box to see what is inside it.</p>`}else detail.innerHTML=HINT;
+ document.querySelectorAll('.box').forEach(b=>b.setAttribute('aria-pressed','false'));
+ if(!quiet)setHash(v==='host'?'hosting':'arch');
+}
+document.querySelectorAll('.views button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.v)));
+paint();
+function fromHash(){
+ const m=location.hash.slice(1).split('/');
+ if(m[0]==='hosting'&&$('host')){setView('host',true);if(m[1]){const b=document.querySelector(`.box[data-d="host"][data-id="${CSS.escape(m[1])}"]`);if(b)show(b,true)}}
+ else if(m[0]==='arch'){setView('main',true);
+  if(m[1]&&/^step-\d+$/.test(m[1])){k=Math.min(N,+m[1].slice(5));paint()}
+  else if(m[1]==='all')setFull(true,true);
+  else if(m[1]){const b=document.querySelector(`.box[data-d="main"][data-id="${CSS.escape(m[1])}"]`);if(b){setFull(true,true);show(b,true)}}}
+ else return;
+ $('arch-sec')?.scrollIntoView({block:'start'});
+}
+fromHash();addEventListener('hashchange',fromHash);
+}
+}
+</script>
+</body></html>

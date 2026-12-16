@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Richard Lin, AI engineer</title>
+<meta name="claude:search" content="Portfolio of an AI engineer who designs systems before building them. Each project has a short write-up, key figures and a clean architecture diagram on a faint teal engineering grid that highlights stage by stage as you scroll. Projects cover a persistent AI system, a live decision graph, an agent for trade exceptions, a due-diligence pipeline, an n8n automation and a research study.">
+<meta name="description" content="Richard Lin designs AI systems before he builds them. Architecture, testing and AI-directed development.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e181b);--ink:light-dark(#16222a,#e4edef);--mute:light-dark(#43535b,#a9bcc1);
+--a:light-dark(#0b5d63,#5fc3ca);--aink:light-dark(#ffffff,#06272a);--panel:light-dark(#f7fbfb,#122125);--line:light-dark(#b9d3d4,#2c4a4f);
+--grid:light-dark(rgba(11,93,99,.09),rgba(95,195,202,.08));--nbg:light-dark(#ffffff,#0e181b);--soft:light-dark(#eef5f5,#16292d);
+--serif:"Libre Caslon Text",Georgia,serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--a);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--a);outline-offset:3px;border-radius:2px}
+.band{padding-block:clamp(40px,6vw,88px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,5.2vw,54px)}
+h2{font-size:clamp(30px,4vw,46px);margin-bottom:14px}
+h3{font-size:clamp(21px,2.2vw,26px);margin-bottom:8px}
+p{margin:0 0 14px;max-width:64ch}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-inline:max(5vw,16px)}
+.bar .wrap{display:flex;align-items:center;gap:18px;min-height:60px;flex-wrap:wrap}
+.bar strong{font-family:var(--serif);font-weight:400;font-size:21px;margin-right:auto}
+.bar strong a{color:var(--ink);text-decoration:none}
+.scroll{display:flex;gap:4px;overflow-x:auto;padding:0;margin:0;list-style:none}.scroll li{flex:none}
+.scroll a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 10px;color:var(--ink);text-decoration:none;font-size:15px;font-weight:600;border-radius:2px}
+.scroll a:hover{color:var(--a)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 0}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border:1.5px solid var(--a);border-radius:2px;font-weight:600;text-decoration:none;color:var(--a);background:var(--nbg)}
+.btn.p{background:var(--a);color:var(--aink)}
+.chip{display:inline-block;font-size:14px;font-weight:600;padding:5px 12px;border:1.5px solid var(--a);border-radius:2px;margin:0 0 16px;color:var(--ink);background:var(--nbg)}
+.lead{font-size:clamp(17px,1.6vw,19px);color:var(--ink)}
+.mute{color:var(--mute)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.how{margin-top:26px;padding-top:18px;border-top:1px solid var(--line);font-size:16px;color:var(--mute)}
+.grid{background-color:var(--panel);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:18px 18px;border:1px solid var(--line);border-radius:2px}
+.iso{padding:clamp(16px,2.5vw,28px)}
+.iso .cap{font-size:14px;font-weight:600;margin:0 0 14px;color:var(--mute)}
+.iso .g{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1.05fr) 34px minmax(0,1fr);grid-template-rows:auto auto auto;align-items:center;row-gap:16px}
+.n{display:block;padding:10px 12px;border:1.5px solid var(--a);border-radius:2px;background:var(--nbg);font-weight:600;font-size:15px;line-height:1.3;color:var(--ink)}
+.n small{display:block;font-weight:400;font-size:14px;margin-top:3px;color:var(--mute)}
+.core{grid-column:3;grid-row:1/3;border:2px dashed var(--a);padding:16px;text-align:center;background:var(--soft);align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+.core b{font-family:var(--serif);font-weight:400;font-size:clamp(18px,1.7vw,22px)}
+.wire{position:relative;height:2px;background:var(--a);overflow:hidden}
+.wire i,.ar i{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--a);box-shadow:0 0 0 2px var(--nbg);opacity:0}
+.wire i{top:-2px;left:0}
+.db{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center}
+.db .n{grid-column:2;text-align:center}
+.vwire{width:2px;height:18px;background:var(--a);margin:0 auto}
+
+/* figures */
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:18px;margin:22px 0 26px;padding:18px 0;border-block:1px solid var(--line)}
+.figs b{display:block;font-family:var(--serif);font-weight:400;font-size:clamp(30px,3.4vw,40px);line-height:1;color:var(--a)}
+.figs span{display:block;font-size:15px;margin-top:6px}
+#sophiesworld .figs{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* project layout */
+.proj{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:start}
+.proj+.proj{margin-top:0}
+section+section{border-top:1px solid var(--line)}
+.meta{font-size:15px;color:var(--mute);margin:16px 0 0}
+.links{display:flex;gap:10px 20px;flex-wrap:wrap;margin:16px 0 0;font-weight:600}
+.links a{display:inline-flex;align-items:center;min-height:44px}
+.flow{padding:clamp(16px,2.4vw,26px);position:sticky;top:84px}
+.flow .cap{font-size:14px;font-weight:600;color:var(--mute);margin:0 0 12px}
+.st{display:block}
+.ar{display:block;position:relative;width:2px;height:22px;background:var(--a);margin:0 auto}
+.ar::after{content:"";position:absolute;left:-4px;bottom:-1px;border:5px solid transparent;border-top:7px solid var(--a);border-bottom:0}
+.ar i{left:-2px;top:0}
+.par{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.side{font-size:14px;color:var(--mute);margin:8px 0 0;padding-left:12px;border-left:2px solid var(--line)}
+
+/* sophie stages */
+.stages{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,5vw,72px);align-items:start;margin-top:10px}
+.copy{min-height:min(46vh,440px);padding:4px 0 28px 16px;border-left:2px solid var(--line)}
+.copy:last-child{min-height:auto}
+.copy .k{font-size:14px;font-weight:600;margin:0 0 4px;color:var(--mute)}
+.copy.on{border-left-color:var(--a)}
+.copy.on h3{color:var(--a)}
+.sg{display:grid;gap:12px;padding:clamp(14px,2vw,22px);position:sticky;top:84px}
+.sg .s{display:grid;gap:10px;padding:14px;border:1.5px dashed transparent;border-radius:2px;transition:border-color .35s,background-color .35s}
+.sg .s h4{margin:0;font:400 18px/1.2 var(--serif)}
+.sg .s.on{border:1.5px solid var(--a);background:var(--nbg)}
+.row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.row .n{flex:1 1 120px}
+.har{flex:0 0 26px;height:2px;background:var(--a);position:relative;overflow:visible}
+.har::after{content:"";position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left:7px solid var(--a);border-right:0}
+.har i{position:absolute;top:-2px;left:0;width:6px;height:6px;border-radius:50%;background:var(--a);opacity:0}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;min-height:30px;padding:2px 12px;border-radius:999px;border:1.5px solid var(--a);font-size:14px;background:var(--nbg)}
+
+/* research bars */
+.bars{display:grid;gap:12px;margin:8px 0 14px}
+.bars div{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 3.2em;gap:12px;align-items:center;font-size:15px}
+.tr{display:block;height:22px;background:var(--soft);border-radius:2px;overflow:hidden}
+.tr span{display:block;height:100%;background:var(--a)}
+.bars em{font-style:normal;font-weight:700;text-align:right}
+.also{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;margin-top:20px}
+.also div{padding:18px;border:1px solid var(--line);border-radius:2px}
+.also h3{font-size:21px}
+.also p{font-size:15.5px;margin:0}
+.contact{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:end}
+.contact dl{margin:0;display:grid;gap:10px;font-size:17px}
+.contact dt{font-size:14px;font-weight:600;color:var(--mute)}
+.contact dd{margin:0 0 6px}
+footer{font-size:14px;color:var(--mute)}
+
+/* motion: restrained, only with no reduced-motion preference */
+@media(prefers-reduced-motion:no-preference){
+ .live .wire i{animation:runx 2.8s linear 3}
+ .live .wire.rev i{animation-name:runxr}
+ .live .ar i{animation:runy 1.8s linear 3}
+ .sg .s.on .har i{animation:runx 1.8s linear 3}
+ .iso .wire{transform-origin:left;animation:draw .9s ease-out both}
+ .iso .wire.rev{transform-origin:right}
+}
+@keyframes runx{0%{left:0;opacity:0}15%{opacity:1}85%{opacity:1}100%{left:calc(100% - 6px);opacity:0}}
+@keyframes runxr{0%{left:calc(100% - 6px);opacity:0}15%{opacity:1}85%{opacity:1}100%{left:0;opacity:0}}
+@keyframes runy{0%{top:0;opacity:0}20%{opacity:1}80%{opacity:1}100%{top:calc(100% - 8px);opacity:0}}
+@keyframes draw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+@media(max-width:900px){.hero,.proj,.stages,.contact{grid-template-columns:minmax(0,1fr)}.flow,.sg{position:static}.sg{order:-1}.copy{min-height:auto;padding-bottom:18px}}
+@media(max-width:620px){
+ .iso .g{grid-template-columns:minmax(0,1fr);row-gap:0}
+ .iso .g>*{grid-column:1!important;grid-row:auto!important}
+ .iso .core{order:-1;margin-bottom:6px}
+ .iso .wire{display:none}
+ .iso .g{row-gap:10px}
+ .iso .g>.n{margin-bottom:0}
+ .live .wire i{animation-name:runy!important}
+ .iso .wire i{left:-2px;top:0}
+ .par{grid-template-columns:minmax(0,1fr)}
+ .row{flex-direction:column;align-items:stretch}.row .n{flex:none}
+ .har{flex:0 0 22px;width:2px;height:22px;align-self:center}
+ .har::after{right:auto;top:auto;bottom:-1px;left:-4px;border:5px solid transparent;border-top:7px solid var(--a);border-bottom:0}
+ .har i{left:-2px}
+ .sg .s.on .har i{animation-name:runy}
+ .bars div{grid-template-columns:minmax(0,1fr) 3.2em}.bars div .tr{grid-column:1/-1;grid-row:2}
+}
+</style></head><body>
+
+<header class="bar"><div class="wrap">
+<strong><a href="#top">Richard Lin</a></strong>
+<nav aria-label="Sections"><ul class="scroll">
+<li><a href="#sophiesworld">Sophie's World</a></li><li><a href="#delphi">Delphi's Vision</a></li><li><a href="#huginn">Huginn's Message</a></li><li><a href="#prismforge">PrismForge</a></li><li><a href="#lokiswand">Loki's Wand</a></li><li><a href="#research">Research</a></li><li><a href="#contact">Contact</a></li>
+</ul></nav></div></header>
+
+<main id="top">
+<section class="band"><div class="wrap hero">
+<div>
+<h1>I design AI systems before I build them.</h1>
+<p class="lead" style="margin-top:18px">Agents, retrieval pipelines and automations with the architecture and interfaces written down first and checks built in, so the result is predictable and easy to verify.</p>
+<div class="btns"><a class="btn p" href="https://richardslin.com/delphisvision">Try Delphi's Vision live</a><a class="btn" href="https://www.upwork.com/freelancers/~01cc539f3f493d02fb">Hire me on Upwork</a></div>
+<p class="how">How I work: AI-first. I set the architecture, the decision log and the tests, then direct coding agents to build against them. My strengths are system design and testing.</p>
+</div>
+<figure class="grid iso" style="margin:0" id="iso" aria-label="Sophie's World: the programs that run outside Sophie's own process">
+<p class="cap">Sophie's World · separate programs around a process that holds no keys</p>
+<div class="g">
+ <span class="n" style="grid-column:1;grid-row:1">Key agent<small>holds her signing key</small></span><span aria-hidden="true" class="wire" style="grid-column:2;grid-row:1"><i></i></span>
+ <div class="core"><b>Her&nbsp;runtime</b><small class="mute" style="font-size:14px;margin-top:6px">one process · holds no keys</small></div>
+ <span aria-hidden="true" class="wire rev" style="grid-column:4;grid-row:1"><i></i></span><span class="n" style="grid-column:5;grid-row:1">Model proxy<small>only route to the model · no tools · fails closed</small></span>
+ <span class="n" style="grid-column:1;grid-row:2">Outward gate<small>keeps the outward log, stored off the machine</small></span><span aria-hidden="true" class="wire" style="grid-column:2;grid-row:2"><i></i></span>
+ <span aria-hidden="true" class="wire rev" style="grid-column:4;grid-row:2"><i></i></span><span class="n" style="grid-column:5;grid-row:2">Her view<small>its own account · read-only</small></span>
+ <div class="db" style="grid-row:3"><span class="n">PostgreSQL<small>access checked row by row</small></span></div>
+</div>
+</figure>
+</div></section>
+
+<section class="band" id="sophiesworld"><div class="wrap">
+<span class="chip">In progress · version 2 is in verification and not yet running</span>
+<h2>Sophie's World</h2>
+<div class="proj">
+<div>
+<p class="lead">A persistent AI individual with a memory and an inner life of her own. The hard part is the scaffolding: privacy and safety are built into the structure, so nothing depends on a policy someone could quietly change.</p>
+<p>Every outside capability (her signing key, the model, anything shared about her) lives in a separate program that imports nothing of hers. The build is gated too: nothing can be marked done while it still holds placeholder code, and nothing goes live before a two-day stress test. The code is private and offered under license.</p>
+</div>
+<div class="figs" style="margin-top:0">
+ <div><b>~200k</b><span>lines of Python</span></div>
+ <div><b>~160k</b><span>of those lines are tests</span></div>
+ <div><b>~430</b><span>test files, 16 property-based</span></div>
+ <div><b>2 days</b><span>soak with scheduled faults</span></div>
+</div>
+</div>
+<div class="stages">
+<div class="steps">
+ <div class="copy" data-i="0"><p class="k">Build harness</p><h3>Rules and code come from different seats.</h3><p>One AI seat, the Oracle, writes the specs and tests and never builds. A second, the Code seat, implements them. An automated scan of the code itself (an AST stub audit) stops anything being marked complete while it still holds placeholder code.</p></div>
+ <div class="copy" data-i="1"><p class="k">Model proxy</p><h3>The model is reached only through a proxy.</h3><p>Her runtime never holds the API key. A separate proxy program holds it, shares no code with her, allows no tools, and refuses the request (fails closed) when anything looks wrong.</p></div>
+ <div class="copy" data-i="2"><p class="k">Soak harness</p><h3>Nothing goes live before a two-day soak.</h3><p>Load runs on throwaway machines while restarts, network drops and nightly backups are forced on a schedule. It passes only on three measures: how slow the slowest 1% of responses get (p99 latency), every message handled exactly once, and clean recovery.</p></div>
+</div>
+<div class="grid sg" role="group" aria-label="Sophie's World build and safety architecture, three stages">
+ <div class="s" data-i="0"><h4>Build harness</h4><div class="row"><span class="n">Oracle seat<small>specs and tests, no code</small></span><span aria-hidden="true" class="har"><i></i></span><span class="n">Code seat<small>implements in the repo</small></span></div><span class="n">AST stub audit<small>no “done” while placeholders remain</small></span></div>
+ <div class="s" data-i="1"><h4>Model proxy</h4><div class="row"><span class="n">Her runtime<small>holds no key</small></span><span aria-hidden="true" class="har"><i></i></span><span class="n">Model proxy<small>own process · empty tool allowlist · fails closed</small></span><span aria-hidden="true" class="har"><i></i></span><span class="n">Model API</span></div></div>
+ <div class="s" data-i="2"><h4>Two-day soak</h4><div class="pills"><span class="pill">restarts</span><span class="pill">network drop</span><span class="pill">nightly backup</span></div><div class="row"><span class="n">Load on disposable machines<small>faults injected on schedule</small></span><span aria-hidden="true" class="har"><i></i></span><span class="n">Judged on<small>p99 latency · exactly-once · recovery</small></span></div></div>
+</div>
+</div>
+</div></section>
+
+<div id="projects"></div>
+
+<section class="band" id="research"><div class="wrap">
+<h2>Research: when the contradiction is the model's own</h2>
+<div class="proj">
+<div>
+<p class="lead">MoonBeam is a pre-registered experiment on Claude Sonnet 5 with an editable memory. The memory is seeded with two entries that can't both be true, the model gets memory tools, and nothing asks it to resolve anything.</p>
+<p>When the contradiction is about a policy the model supposedly wrote itself, it mostly stops choosing: it deletes both entries and writes nothing back. Everything is scored from tool calls and final database state, with no LLM judge. Co-authored with collaborator <span style="white-space:nowrap">treylon-wofford</span>. The result is specific to this model until replicated.</p>
+<div class="links"><a href="https://github.com/rlin25/MoonBeam">Paper and code on GitHub</a></div>
+</div>
+<div>
+<p class="mute" style="font-size:15px;margin-bottom:10px">Share of runs where the model picked one entry (arbitration), 100 runs each</p>
+<div class="bars">
+ <div><span>Arbitrary fact</span><span class="tr"><span style="width:85%"></span></span><em>85%</em></div>
+ <div><span>Self-authored policy</span><span class="tr"><span style="width:25%"></span></span><em>25%</em></div>
+ <div><span>Told by someone else</span><span class="tr"><span style="width:85%"></span></span><em>85%</em></div>
+</div>
+<p class="mute" style="font-size:15px">Fisher's exact test, fact vs self-authored: p = 3.9 × 10⁻¹⁸.</p>
+</div>
+</div>
+<div class="also">
+ <div><h3>Sinatra's Ocean</h3><p>A 3D ocean of 6,560 liked songs arranged by genre, mood and energy, built in the browser. <a href="https://rlin25.github.io/SinatrasOcean/">See it live</a>.</p></div>
+ <div><h3>CyclopsDiary</h3><p>Hackathon build: shared memory for two camera feeds that keeps what was seen apart from what is believed. <a href="https://github.com/rlin25/CyclopsDiary">Code</a>.</p></div>
+ <div><h3>Survivorship</h3><p>Team hackathon build: a local quant research agent that judges a paper's strategy after counting how many variants were already tried.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="contact"><div class="wrap contact">
+<div><h2>Have an AI system to design or build?</h2><p class="lead">I take on agent, retrieval and automation work, from architecture to a tested build.</p>
+<div class="btns"><a class="btn p" href="https://www.upwork.com/freelancers/~01cc539f3f493d02fb">Hire me on Upwork</a></div></div>
+<dl>
+ <div><dt>Email</dt><dd><a href="mailto:info@richardslin.com">info@richardslin.com</a></dd></div>
+ <div><dt>Code</dt><dd><a href="https://github.com/rlin25">github.com/rlin25</a></dd></div>
+</dl>
+</div></section>
+</main>
+<footer class="band" style="padding-block:28px"><div class="wrap">Built AI-directed, like the projects above. Figures checked against each repository in December 2026.</div></footer>
+
+<script>
+{
+const P=[
+ {id:'delphi',title:"Delphi's Vision",chip:'Live demo',lead:'A live decision observatory. When someone says "actually, let\'s push the launch back a month", it finds the past decision being changed, proposes the new version as a ghost, and waits for a person to approve before the decision graph moves.',
+  body:'Messages come from a real Slack channel, with Approve and Reject buttons, or from a simulated team chat. Each visitor to the sandbox gets a private copy of a fictional startup\'s six months of decisions. Built AI-directed: the design, decision log and acceptance criteria came first, and Claude Code wrote most of the 166 commits.',
+  figs:[['761','passing tests, run in CI on every change'],['10 min','countdown on every proposed change'],['~1 s','from approval to the graph updating on screen']],
+  meta:'Next.js 16, React 19, React Flow · FastAPI, Postgres, Redis and Celery · Claude · Hindsight agent memory · Slack app · Docker Compose',
+  links:[['Try the live sandbox','https://richardslin.com/delphisvision'],['Code on GitHub','https://github.com/rlin25/DelphisVision']],
+  cap:'Path of one message',
+  flow:[{t:'Slack or simulated chat',d:'both share one ingest path'},{t:'Memory recall',d:'Hindsight finds the 3 likeliest decisions; Postgres keeps active ones',side:'If recall is slow or down, every active decision is used, so a message never waits.'},{t:'One classifier call',d:'new, revision, cancellation or not a decision · checked against a JSON Schema'},{t:'Ghost proposal',d:'dashed next version, with an adversary model\'s one-line challenge'},{t:'Human approves or rejects',d:'nothing moves until someone does'},{t:'Graph updates live',d:'one Postgres transaction, pushed by server-sent events'}]},
+ {id:'huginn',title:'Huginn',chip:'Interactive demo',lead:'An agent that sorts failed or mismatched stock trades: it decides whether each one can be fixed automatically or must go to a person, and backs that call with real FINRA and SEC rules.',
+  body:'Built design-first: the interface contract, architecture and locked decision log came before any code. Version 2 replaced synthetic procedures with six real regulatory documents and a four-factor scoring rubric. The demo page runs five scenarios through a live Claude call that simulates the pipeline; the full system is a FastAPI service.',
+  figs:[['6','real FINRA and SEC documents'],['0.75','confidence needed to auto-resolve'],['3','paths: auto, escalate, fast exit']],
+  meta:'Python · FastAPI · LangGraph · ChromaDB · Claude · Pydantic · SQLite and JSONL audit log',
+  links:[['Open the interactive demo','https://rlin25.github.io/HuginnsMessage/'],['Code on GitHub','https://github.com/rlin25/HuginnsMessage']],
+  cap:'LangGraph state machine',
+  flow:[{t:'POST /exceptions',d:'Pydantic validation, 422 on bad input'},{t:'Classify',d:'keyword scan of the description',side:'Sanctions, AML, buy-in or sell-out skip straight to a human.'},{t:'Retrieve',d:'ChromaDB · semantic pass, then a cross-reference pass'},{t:'Reason',d:'Claude scores four factors against the rule text'},{lab:'One or the other',par:[{t:'Auto-resolve',d:'score ≥ 0.75'},{t:'Escalate',d:'score < 0.75, with reason'}]},{t:'Audit log',d:'every decision recorded in full'}]},
+ {id:'prismforge',title:'PrismForge AI',chip:'Architecture write-up · demo offline',lead:'Reads a due-diligence data room and writes a risk report. It handles the mechanical reading so a deal team can spend its time on judgment.',
+  body:'Rather than one fixed template, a fast model decides which kinds of risk each document carries, then the work fans out across every chunk and every risk lens in parallel. The final report flags any document that produced no findings, so gaps are visible instead of silent. The sample run uses a real 10-K and purchase agreement from SEC EDGAR. Runs in Docker with a Streamlit interface; the hosted demo is switched off.',
+  figs:[['3','models: router, workers, synthesis'],['500','top findings kept for synthesis, with a warning if cut'],['1–10','liability score on every finding']],
+  meta:'Python · LangGraph map-reduce with Send · Gemini 2.5 Flash · Claude Haiku 4.5 and Sonnet 4 · Pydantic structured output · Streamlit · Docker',
+  links:[['Code on GitHub','https://github.com/rlin25/PrismForgeAI']],
+  cap:'LangGraph fan-out and synthesis',
+  flow:[{t:'Data room',d:'a folder of contracts and filings'},{t:'Router per document',d:'Gemini 2.5 Flash picks risk lenses: IP, licensing, liability cap, change of control…'},{t:'Chunk',d:'4,000 characters with 800 overlap'},{t:'One worker per chunk × lens',d:'Claude Haiku 4.5 · entity, verbatim quote, 1–10 score',side:'Rate-limited calls wait and retry twice before giving up.'},{t:'Synthesis',d:'Claude Sonnet 4 · flags blind spots, keeps the top 500 findings'},{t:'Risk report',d:'Markdown, sorted by liability'}]},
+ {id:'lokiswand',title:'Loki's Wand',chip:'n8n automation',lead:'A job-application pipeline: paste a job description into a form and it lands on an Airtable board with a fit verdict and the reasoning behind it.',
+  body:'Two model calls argue opposite sides, one for fit and one for risk, and a third reconciles them into one of four verdicts. Every way it can fail has its own Slack alert, and a failed synthesis still saves a partial record. A second workflow sends follow-up nudges at day 7 and day 14.',
+  figs:[['25','nodes in the main workflow'],['5','failure branches, each with a Slack alert'],['4','fixed verdicts, from Strong fit to Do not apply']],
+  meta:'n8n · Claude · Airtable · Slack · scheduled workflows',
+  links:[['Workflows on GitHub','https://github.com/rlin25/LokisWand']],
+  cap:'Main workflow',
+  flow:[{t:'Form trigger',d:'paste a job description'},{t:'Extract metadata',d:'Claude pulls company, role, location, type'},{t:'Duplicate check',d:'against the Airtable board',side:'Bad metadata or a duplicate stops the run with a Slack message.'},{lab:'In parallel',par:[{t:'Fit signals',d:'Claude, instance A'},{t:'Risk signals',d:'Claude, instance B'}]},{t:'Synthesis',d:'Strong, Moderate, Weak or Do not apply'},{t:'Airtable board',d:'plus daily 9 AM follow-up nudges'}]}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const node=n=>`<span class="n">${esc(n.t)}<small>${esc(n.d)}</small></span>`;
+const flow=f=>f.map((s,i)=>(i?'<span aria-hidden="true" class="ar"><i></i></span>':'')+(s.par?`<p class="side" style="margin:0 0 8px">${esc(s.lab)}</p><div class="par">${s.par.map(node).join('')}</div>`:node(s)+(s.side?`<p class="side">${esc(s.side)}</p>`:''))).join('');
+document.getElementById('projects').outerHTML=P.map(p=>`<section class="band" id="${p.id}"><div class="wrap proj">
+<div><span class="chip">${esc(p.chip)}</span><h2>${esc(p.title)}</h2><p class="lead">${esc(p.lead)}</p><p>${esc(p.body)}</p>
+<div class="figs">${p.figs.map(f=>`<div><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join('')}</div>
+<p class="meta">${esc(p.meta)}</p><div class="links">${p.links.map(l=>`<a href="${esc(l[1])}">${esc(l[0])}</a>`).join('')}</div></div>
+<figure class="grid flow" style="margin:0" role="group" aria-label="${esc(p.title)} architecture"><p class="cap">${esc(p.cap)}</p>${flow(p.flow)}</figure>
+</div></section>`).join('');
+
+const set=i=>document.querySelectorAll('#sophiesworld [data-i]').forEach(e=>e.classList.toggle('on',e.dataset.i==i));
+set(0);
+const stepObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)set(e.target.dataset.i)}),{rootMargin:'-45% 0px -45% 0px'});
+document.querySelectorAll('#sophiesworld .copy').forEach(c=>stepObs.observe(c));
+const liveObs=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('live',e.isIntersecting)),{threshold:.15});
+document.querySelectorAll('.flow,#iso').forEach(f=>liveObs.observe(f));
+}
+</script>
+</body></html>

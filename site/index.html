@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Richard Lin, AI engineer</title>
+<meta name="claude:search" content="Home page of an AI engineer&#x27;s portfolio. A large serif headline beside a vertical flow diagram of one chat message moving through Delphi&#x27;s Vision, a strip of four checkable figures, a list of three projects, each a row with name, one line and links, a short Sophie&#x27;s World teaser with four figures, and a contact section with a &#x27;hire me if&#x27; list, and contact links.">
+<meta name="description" content="I design AI systems before I build them. Architecture, testing and AI-directed development.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head><body><header class="bar"><div class="wrap">
+<strong><a href="index.html">Richard Lin</a></strong>
+<nav aria-label="Sections"><ul class="scroll nav"><li><a href="delphi.html">Delphi&#x27;s Vision</a></li><li><a href="huginn.html">Huginn&#x27;s Message</a></li><li><a href="lokiswand.html">Loki&#x27;s Wand</a></li><li><a href="index.html#sophiesworld">Sophie&#x27;s World</a></li><li><a href="index.html#contact">Contact</a></li></ul></nav></div></header><main id="top"><section class="band"><div class="wrap hero">
+<div>
+<h1>I design AI systems before I build them.</h1>
+<p class="lead" style="margin-top:18px">Agents, retrieval pipelines and automations with the architecture and interfaces written down first and checks built in, so the result is predictable and easy to verify.</p>
+<div class="btns"><a class="btn p" href="https://richardslin.com/delphisvision">Try Delphi's Vision live</a><a class="btn" href="https://www.upwork.com/freelancers/~01cc539f3f493d02fb">Hire me on Upwork</a></div>
+<p class="how">How I work: AI-first. I set the architecture, the decision log and the tests, then direct coding agents to build against them. My strengths are system design and testing.</p>
+</div>
+<figure class="grid flow" style="margin:0;position:static" role="group" aria-label="Delphi's Vision: the path of one chat message"><p class="cap">Delphi's Vision · live · the path of one chat message</p><span class="n">Slack or simulated chat<small>one ingest path</small></span><span aria-hidden="true" class="ar"><i></i></span><span class="n">Memory recall<small>the 3 likeliest past decisions</small></span><span aria-hidden="true" class="ar"><i></i></span><span class="n">One classifier call<small>new, revision, cancellation or none</small></span><span aria-hidden="true" class="ar"><i></i></span><span class="n">Ghost proposal<small>the dashed next version</small></span><span aria-hidden="true" class="ar"><i></i></span><span class="n">Human approves<small>nothing moves until someone does</small></span><span aria-hidden="true" class="ar"><i></i></span><span class="n">Graph updates live<small>about a second later</small></span><p style="margin:14px 0 0"><a class="more" href="delphi.html">How it works →</a></p></figure>
+</div></section><section class="band" style="padding-block:0" aria-label="Key figures"><div class="wrap"><div class="proofs">
+<a href="delphi.html"><b>761 tests</b><span>run in CI on every change</span><em>Delphi's Vision</em></a>
+<a href="https://richardslin.com/delphisvision"><b>Live</b><span>public sandbox, open to anyone</span><em>Delphi's Vision</em></a>
+<a href="huginn.html"><b>6</b><span>real FINRA and SEC documents behind every call</span><em>Huginn's Message</em></a>
+<a href="lokiswand.html"><b>5 of 5</b><span>failure paths send a Slack alert</span><em>Loki's Wand</em></a>
+</div></div></section><section class="band" id="work"><div class="wrap"><h2>Selected work</h2><p class="lead">Each project has its own page with the write-up and the full architecture.</p><ul class="wlist"><li class="wrow"><h3><a href="delphi.html">Delphi&#x27;s Vision</a></h3><p>A live decision graph: it spots when a chat message changes a past decision and waits for a person to approve the update.</p><div class="wl"><a href="https://richardslin.com/delphisvision">Try the live sandbox ↗</a><a href="delphi.html" aria-label="Read more about Delphi&#x27;s Vision">Read more →</a></div></li><li class="wrow"><h3><a href="huginn.html">Huginn&#x27;s Message</a></h3><p>An agent that sorts failed stock trades into fix-it-automatically or send-to-a-person, backed by real FINRA and SEC rules.</p><div class="wl"><a href="huginn.html" aria-label="Read more about Huginn&#x27;s Message">Read more →</a></div></li><li class="wrow"><h3><a href="lokiswand.html">Loki&#x27;s Wand</a></h3><p>An n8n pipeline that turns a pasted job description into a scored card on an Airtable board, with Slack alerts on every failure.</p><div class="wl"><a href="lokiswand.html" aria-label="Read more about Loki&#x27;s Wand">Read more →</a></div></li></ul><p class="alsoline">Also: <a href="research.html">a pre-registered research study on how a model handles contradictions in its own memory</a>.</p></div></section><section class="band" id="sophiesworld"><div class="wrap">
+<p class="kicker">How I think: my most ambitious build</p><span class="chip">In progress · version 2 is in verification and not yet running</span>
+<h2>Sophie's World</h2>
+<div class="proj">
+<div>
+<p class="lead">A persistent AI individual with a memory and an inner life of her own. The hard part is the scaffolding: privacy and safety are built into the structure, so nothing depends on a policy someone could quietly change.</p></div>
+<div class="figs" style="margin-top:0">
+ <div><b>~200k</b><span>lines of Python</span></div>
+ <div><b>~160k</b><span>of those lines are tests</span></div>
+ <div><b>~430</b><span>test files, 16 property-based</span></div>
+ <div><b>2 days</b><span>soak with scheduled faults</span></div>
+</div>
+</div>
+<p style="margin:28px 0 0"><a class="more" href="sophiesworld.html">Read how it works: the full architecture, the build harness and the two-day soak →</a></p></div></section><section class="band" id="contact"><div class="wrap contact">
+<div><h2>Have an AI system to design or build?</h2><p class="lead">You should hire me if…</p><ul class="hireif" style="margin:0 0 8px">
+<li>You have a repetitive process to automate with n8n or Python, and you need to hear about it when something fails.<small>Like <a href="lokiswand.html">Loki's Wand</a>.</small></li>
+<li>You want an LLM feature in your product, such as classification, retrieval or an agent, that behaves predictably.<small>Like <a href="delphi.html">Delphi's Vision</a> and <a href="huginn.html">Huginn's Message</a>.</small></li>
+<li>You have an AI system that works in a demo, but you can't yet tell whether it is reliable, and you need tests around it.<small>Like the test and soak harnesses in <a href="sophiesworld.html">Sophie's World</a>.</small></li>
+</ul>
+<div class="btns"><a class="btn p" href="https://www.upwork.com/freelancers/~01cc539f3f493d02fb">Hire me on Upwork</a></div></div>
+<dl>
+ <div><dt>Email</dt><dd><a href="mailto:info@richardslin.com">info@richardslin.com</a></dd></div>
+ <div><dt>Code</dt><dd><a href="https://github.com/rlin25">github.com/rlin25</a></dd></div>
+</dl>
+</div></section></main><footer class="band" style="padding-block:28px"><div class="wrap">Figures checked against each repository in December 2026.</div></footer><script>
+{
+const set=i=>document.querySelectorAll('#sophiesworld [data-i]').forEach(e=>e.classList.toggle('on',e.dataset.i==i));
+if(document.getElementById('sophiesworld')){set(0);const stepObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)set(e.target.dataset.i)}),{rootMargin:'-45% 0px -45% 0px'});document.querySelectorAll('#sophiesworld .copy').forEach(c=>stepObs.observe(c));}
+const liveObs=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('live',e.isIntersecting)),{threshold:.15});
+document.querySelectorAll('.flow,#iso,.mini').forEach(f=>liveObs.observe(f));
+}
+</script><script>
+{
+const el=document.getElementById('archdata');
+if(el){
+const D=JSON.parse(el.textContent),T=D.trace,N=T.steps.length,L=D.lmap;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=id=>document.getElementById(id);
+const tx=s=>{const d=document.createElement('div');d.textContent=s;return d.innerHTML};
+const ICON={play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>',pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>'};
+const detail=$('archdetail'),say=$('tsay'),cnt=$('tcnt'),scrub=$('tscrub'),play=$('tplay'),prev=$('tprev'),next=$('tnext'),player=$('player'),ex=$('texpand');
+const HINT='<p class="mute">Select any box to see what is inside it.</p>';
+let k=0,view='main',full=false,timer=null;
+const g=()=>full?'main':'simple';
+const setHash=h=>history.replaceState(null,'',h?'#'+h:location.pathname+location.search);
+const boxFor=id=>document.querySelector(`.box[data-d="${g()}"][data-id="${full?id:L[id]}"]`);
+function show(btn,quiet){
+ const did=btn.dataset.d,id=btn.dataset.id,info=D.boxes[did][id];
+ document.querySelectorAll('.box').forEach(b=>b.setAttribute('aria-pressed',b===btn?'true':'false'));
+ const steps=did==='host'?[]:T.steps.map((s,i)=>(did==='main'?s[0]:L[s[0]])===id?i+1:0).filter(Boolean);
+ detail.innerHTML=`<h4>${tx(info[0])}</h4><p class="mute">${tx(info[1])}</p>`+(info[2].length?`<ul>${info[2].map(x=>`<li>${tx(x)}</li>`).join('')}</ul>`:'')+(steps.length?`<p class="mute" style="margin-top:8px">Step ${steps.join(', ')} of the traced path.</p>`:'');
+ if(!quiet)setHash(did==='host'?'hosting/'+id:did==='main'?'arch/'+id:'arch');
+}
+document.querySelectorAll('.box').forEach(b=>b.addEventListener('click',()=>show(b)));
+function paint(){
+ document.querySelectorAll('.box[data-d="main"],.box[data-d="simple"]').forEach(b=>{b.classList.remove('on','done');b.querySelector('.st')?.remove()});
+ scrub.value=k;scrub.style.setProperty('--fill',(k/N*100)+'%');
+ prev.disabled=k<=0;next.disabled=k>=N;
+ if(k===0){say.innerHTML=`<strong>${tx(T.name)}.</strong> Press play, or drag the slider, to follow it through the system.`;cnt.textContent=N+' steps';scrub.setAttribute('aria-valuetext','Start, before step 1');return}
+ T.steps.slice(0,k).forEach((s,i)=>{const b=boxFor(s[0]);b.classList.add('done');let st=b.querySelector('.st');if(!st){st=document.createElement('span');st.className='st';st.setAttribute('aria-hidden','true');b.appendChild(st)}st.textContent=st.textContent?st.textContent+', '+(i+1):String(i+1)});
+ const cur=boxFor(T.steps[k-1][0]);cur.classList.remove('done');cur.classList.add('on');
+ say.textContent=T.steps[k-1][1];cnt.textContent=`Step ${k} of ${N}`;
+ scrub.setAttribute('aria-valuetext',`Step ${k} of ${N}: ${T.steps[k-1][1]}`);
+ const r=cur.getBoundingClientRect(),pb=player.getBoundingClientRect().height;
+ if(r.top<70||r.bottom>innerHeight-pb-12)window.scrollBy({top:r.top-(innerHeight-pb)/2+r.height/2,behavior:reduce?'auto':'smooth'});
+}
+function stop(){clearInterval(timer);timer=null;play.innerHTML=ICON.play;play.setAttribute('aria-label','Play trace')}
+function start(){if(view!=='main')setView('main');if(k>=N)k=0;k++;paint();play.innerHTML=ICON.pause;play.setAttribute('aria-label','Pause trace');
+ timer=setInterval(()=>{if(k>=N){stop();return}k++;paint();if(k>=N)stop()},2800)}
+play.addEventListener('click',()=>timer?stop():start());
+prev.addEventListener('click',()=>{stop();if(k>0){k--;paint()}});
+next.addEventListener('click',()=>{stop();if(k<N){k++;paint()}});
+scrub.addEventListener('input',()=>{stop();k=+scrub.value;paint()});
+function grids(){$('simple').hidden=!(view==='main'&&!full);$('main').hidden=!(view==='main'&&full);const h=$('host');if(h)h.hidden=view!=='host';player.hidden=view!=='main';ex.hidden=view!=='main'}
+function setFull(f,quiet){full=f;ex.setAttribute('aria-expanded',f?'true':'false');ex.setAttribute('aria-controls',f?'main':'simple');ex.textContent=f?'Show the simple view':ex.dataset.more;grids();detail.innerHTML=HINT;document.querySelectorAll('.box').forEach(b=>b.setAttribute('aria-pressed','false'));paint();if(!quiet)setHash(f?'arch/all':'arch')}
+ex.dataset.more=ex.textContent;
+ex.addEventListener('click',()=>setFull(!full));
+function setView(v,quiet){
+ view=v;document.querySelectorAll('.views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v?'true':'false'));
+ grids();
+ if(v==='host'){stop();detail.innerHTML=`<p class="mute">${tx(D.hostnote)} Select any box to see what is inside it.</p>`}else detail.innerHTML=HINT;
+ document.querySelectorAll('.box').forEach(b=>b.setAttribute('aria-pressed','false'));
+ if(!quiet)setHash(v==='host'?'hosting':'arch');
+}
+document.querySelectorAll('.views button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.v)));
+paint();
+function fromHash(){
+ const m=location.hash.slice(1).split('/');
+ if(m[0]==='hosting'&&$('host')){setView('host',true);if(m[1]){const b=document.querySelector(`.box[data-d="host"][data-id="${CSS.escape(m[1])}"]`);if(b)show(b,true)}}
+ else if(m[0]==='arch'){setView('main',true);
+  if(m[1]&&/^step-\d+$/.test(m[1])){k=Math.min(N,+m[1].slice(5));paint()}
+  else if(m[1]==='all')setFull(true,true);
+  else if(m[1]){const b=document.querySelector(`.box[data-d="main"][data-id="${CSS.escape(m[1])}"]`);if(b){setFull(true,true);show(b,true)}}}
+ else return;
+ $('arch-sec')?.scrollIntoView({block:'start'});
+}
+fromHash();addEventListener('hashchange',fromHash);
+}
+}
+</script>
+</body></html>

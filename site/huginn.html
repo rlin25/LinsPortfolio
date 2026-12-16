@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Huginn&#x27;s Message, Richard Lin</title>
+<meta name="claude:search" content="Project page for Huginn&#x27;s Message in an AI engineer&#x27;s portfolio. A write-up with key figures, stack and links, then a full architecture diagram of clickable boxes on a faint teal grid with a media-style playback bar that steps a request through the system.">
+<meta name="description" content="An agent that sorts failed or mismatched stock trades: it decides whether each one can be fixed automatically or must go to a person, and backs that call with real FINRA and SEC rules.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head><body><header class="bar"><div class="wrap">
+<strong><a href="index.html">Richard Lin</a></strong>
+<nav aria-label="Sections"><ul class="scroll nav"><li><a href="delphi.html">Delphi&#x27;s Vision</a></li><li><a href="huginn.html" aria-current="page">Huginn&#x27;s Message</a></li><li><a href="lokiswand.html">Loki&#x27;s Wand</a></li><li><a href="index.html#sophiesworld">Sophie&#x27;s World</a></li><li><a href="index.html#contact">Contact</a></li></ul></nav></div></header><main><section class="band" id="huginn"><div class="wrap">
+<p class="crumb"><a href="index.html">← All projects</a></p>
+<div class="intro"><span class="chip">Interactive demo</span><h1 style="margin-bottom:14px">Huginn&#x27;s Message</h1><dl class="pbr"><div><dt>Problem</dt><dd>Failed or mismatched stock trades pile up, and each one needs a rule lookup before anyone knows whether it is safe to fix.</dd></div><div><dt>What I built</dt><dd>An agent that finds the relevant FINRA and SEC rules, scores its confidence, and fixes a break itself only above 0.75. Everything else goes to a person.</dd></div><div><dt>Result</dt><dd>An interactive demo that runs five sample trade breaks through a simulation of the pipeline. The full service, now offline, logged every decision to an audit trail.</dd></div></dl><p>Built design-first: the interface contract, architecture and locked decision log came before any code. Version 2 replaced synthetic procedures with six real regulatory documents and a four-factor scoring rubric. The demo page runs five scenarios through a live Claude call that simulates the pipeline; the full system is a FastAPI service.</p>
+<div class="figs"><div><b>6</b><span>real FINRA and SEC documents</span></div><div><b>0.75</b><span>confidence needed to auto-resolve</span></div><div><b>3</b><span>paths: auto, escalate, fast exit</span></div></div><p class="meta">Python · FastAPI · LangGraph · ChromaDB · Claude · Pydantic · SQLite and JSONL audit log</p><div class="links"><a href="https://rlin25.github.io/HuginnsMessage/">Open the interactive demo</a><a href="https://github.com/rlin25/HuginnsMessage">Code on GitHub</a><a href="#arch">See how it works ↓</a></div></div>
+</div></section><section class="band archsec" id="arch-sec"><div class="wrap"><h2>How it works</h2><p class="lead">A FastAPI service around a LangGraph state machine. Retrieval (the Mimir module) searches six real FINRA and SEC documents; every outcome is written to an audit log.</p><div class="archtop"><p class="src" id="archsrc">Drawn from the public repository: huginn_v2 agent, api, mimir and logger modules, and the demo&#x27;s design decisions. Select a box to open it, or press play to step through the traced path.</p><div class="vctl"><button type="button" class="expand" id="texpand" aria-expanded="false" aria-controls="main">Show all 12 components</button></div></div><div class="archframe grid"><div class="grid arch" style="--cols:4" id="simple" role="group" aria-label="System overview diagram"><div class="layer"><h3>API</h3><button type="button" class="box" data-d="simple" data-id="L0" aria-pressed="false" aria-controls="archdetail"><span class="t">2 parts</span><small>POST /exceptions, Read endpoints</small></button></div><div class="layer"><h3>LangGraph agent</h3><button type="button" class="box" data-d="simple" data-id="L1" aria-pressed="false" aria-controls="archdetail"><span class="t">6 parts</span><small>classify, escalate_fast_exit, retrieve and 3 more</small></button></div><div class="layer"><h3>Knowledge and models</h3><button type="button" class="box" data-d="simple" data-id="L2" aria-pressed="false" aria-controls="archdetail"><span class="t">3 parts</span><small>Knowledge base, ChromaDB, Claude</small></button></div><div class="layer"><h3>Audit</h3><button type="button" class="box" data-d="simple" data-id="L3" aria-pressed="false" aria-controls="archdetail"><span class="t">Audit layer</span><small>three records</small></button></div></div><div class="grid arch" style="--cols:4" id="main" role="group" aria-label="System, every component diagram" hidden><div class="layer"><h3>API</h3><button type="button" class="box" data-d="main" data-id="post" aria-pressed="false" aria-controls="archdetail"><span class="t">POST /exceptions</span><small>submit a trade exception</small></button><button type="button" class="box" data-d="main" data-id="reads" aria-pressed="false" aria-controls="archdetail"><span class="t">Read endpoints</span><small>results and queue</small></button></div><div class="layer"><h3>LangGraph agent</h3><button type="button" class="box" data-d="main" data-id="classify" aria-pressed="false" aria-controls="archdetail"><span class="t">classify</span><small>keyword scan</small></button><button type="button" class="box" data-d="main" data-id="fast" aria-pressed="false" aria-controls="archdetail"><span class="t">escalate_fast_exit</span><small>straight to a person</small></button><button type="button" class="box" data-d="main" data-id="retrieve" aria-pressed="false" aria-controls="archdetail"><span class="t">retrieve</span><small>Mimir retriever</small></button><button type="button" class="box" data-d="main" data-id="reason" aria-pressed="false" aria-controls="archdetail"><span class="t">reason</span><small>four-factor rubric</small></button><button type="button" class="box" data-d="main" data-id="decide" aria-pressed="false" aria-controls="archdetail"><span class="t">decide</span><small>threshold 0.75</small></button><button type="button" class="box" data-d="main" data-id="log" aria-pressed="false" aria-controls="archdetail"><span class="t">log_result</span><small>assemble the record</small></button></div><div class="layer"><h3>Knowledge and models</h3><button type="button" class="box" data-d="main" data-id="kb" aria-pressed="false" aria-controls="archdetail"><span class="t">Knowledge base</span><small>six regulatory documents</small></button><button type="button" class="box" data-d="main" data-id="chroma" aria-pressed="false" aria-controls="archdetail"><span class="t">ChromaDB</span><small>vector index</small></button><button type="button" class="box" data-d="main" data-id="claude" aria-pressed="false" aria-controls="archdetail"><span class="t">Claude</span><small>reasoning model</small></button></div><div class="layer"><h3>Audit</h3><button type="button" class="box" data-d="main" data-id="audit" aria-pressed="false" aria-controls="archdetail"><span class="t">Audit layer</span><small>three records</small></button></div></div><div class="player" id="player" role="group" aria-label="Trace player: A wrong settlement date">
+<div class="ctl"><button type="button" id="tprev" aria-label="Previous step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button><button type="button" class="pp" id="tplay" aria-label="Play trace"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button><button type="button" id="tnext" aria-label="Next step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button></div>
+<div class="scrub"><div class="ticks" aria-hidden="true"><i style="left:12.500%"></i><i style="left:25.000%"></i><i style="left:37.500%"></i><i style="left:50.000%"></i><i style="left:62.500%"></i><i style="left:75.000%"></i><i style="left:87.500%"></i><i style="left:100.000%"></i></div><input type="range" id="tscrub" min="0" max="8" step="1" value="0" aria-label="Trace step"></div>
+<span class="cnt" id="tcnt">8 steps</span>
+<p class="say" id="tsay" aria-live="polite"></p></div><div class="detail" id="archdetail" aria-live="polite"><p class="mute">Select any box to see what is inside it.</p></div></div><p class="hostnote"><strong>Where it runs.</strong> The public demo is a static page on GitHub Pages that calls Claude through a Cloudflare Worker, which keeps the API key server-side. It simulates this pipeline; the full service ran on AWS during development and was shut down for cost.</p><script type="application/json" id="archdata">{"boxes": {"main": {"post": ["POST /exceptions", "submit a trade exception", ["Pydantic model validates the payload; 422 on bad input", "Returns a job id, outcome and confidence"]], "reads": ["Read endpoints", "results and queue", ["GET /exceptions/{job_id}", "GET /escalations", "GET /health"]], "classify": ["classify", "keyword scan", ["Looks for sanctions, AML, buy-in, sell-out"]], "fast": ["escalate_fast_exit", "straight to a person", ["Regulatory keywords skip retrieval and scoring"]], "retrieve": ["retrieve", "Mimir retriever", ["Pass 1: semantic search, top 3", "Pass 2: cross-reference, top 2"]], "reason": ["reason", "four-factor rubric", ["Condition match, obligation clarity, exception applicability, cross-reference resolution"]], "decide": ["decide", "threshold 0.75", ["At or above: auto-resolve", "Below: escalate with a reason"]], "log": ["log_result", "assemble the record", ["Builds the final agent state for the audit layer"]], "kb": ["Knowledge base", "six regulatory documents", ["FINRA 11100, 11710, 11810, 11820", "SEC 15c6-1 and 15c6-2"]], "chroma": ["ChromaDB", "vector index", ["Hugging Face sentence embeddings"]], "claude": ["Claude", "reasoning model", ["Scores the four factors against the retrieved rule text"]], "audit": ["Audit layer", "three records", ["SQLite database", "audit.jsonl", "escalation_queue.jsonl"]]}, "simple": {"L0": ["API", "POST /exceptions, Read endpoints", ["POST /exceptions: submit a trade exception", "Read endpoints: results and queue"]], "L1": ["LangGraph agent", "classify, escalate_fast_exit, retrieve and 3 more", ["classify: keyword scan", "escalate_fast_exit: straight to a person", "retrieve: Mimir retriever", "reason: four-factor rubric", "decide: threshold 0.75", "log_result: assemble the record"]], "L2": ["Knowledge and models", "Knowledge base, ChromaDB, Claude", ["Knowledge base: six regulatory documents", "ChromaDB: vector index", "Claude: reasoning model"]], "L3": ["Audit layer", "three records", ["SQLite database", "audit.jsonl", "escalation_queue.jsonl"]]}}, "trace": {"name": "A wrong settlement date", "steps": [["post", "An exception arrives: a trade settled on the wrong date. Pydantic validates it."], ["classify", "No sanctions or AML keywords, so no fast exit."], ["retrieve", "Mimir searches twice: by meaning, then by cross-reference."], ["kb", "It finds SEC Rule 15c6-1, the standard settlement cycle."], ["reason", "Claude scores the four factors against that rule text."], ["decide", "The score is compared with 0.75 to auto-resolve or escalate."], ["log", "The result is assembled with its evidence."], ["audit", "It is written to SQLite and the JSONL audit files; escalations also join the queue."]]}, "hostnote": "", "lmap": {"post": "L0", "reads": "L0", "classify": "L1", "fast": "L1", "retrieve": "L1", "reason": "L1", "decide": "L1", "log": "L1", "kb": "L2", "chroma": "L2", "claude": "L2", "audit": "L3"}}</script></div></section><section class="band" id="hire"><div class="wrap strip"><h2>Need something like this built?</h2><div class="btns" style="margin:0"><a class="btn p" href="https://www.upwork.com/freelancers/~01cc539f3f493d02fb">Hire me on Upwork</a><a class="btn" href="index.html#contact">Other ways to reach me</a></div></div></section><section class="band" style="padding-block:28px"><div class="wrap next"><a href="delphi.html">← Delphi&#x27;s Vision</a><a href="prismforge.html">PrismForge AI →</a></div></section></main><footer class="band" style="padding-block:28px"><div class="wrap">Figures checked against each repository in December 2026.</div></footer><script>
+{
+const set=i=>document.querySelectorAll('#sophiesworld [data-i]').forEach(e=>e.classList.toggle('on',e.dataset.i==i));
+if(document.getElementById('sophiesworld')){set(0);const stepObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)set(e.target.dataset.i)}),{rootMargin:'-45% 0px -45% 0px'});document.querySelectorAll('#sophiesworld .copy').forEach(c=>stepObs.observe(c));}
+const liveObs=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('live',e.isIntersecting)),{threshold:.15});
+document.querySelectorAll('.flow,#iso,.mini').forEach(f=>liveObs.observe(f));
+}
+</script><script>
+{
+const el=document.getElementById('archdata');
+if(el){
+const D=JSON.parse(el.textContent),T=D.trace,N=T.steps.length,L=D.lmap;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=id=>document.getElementById(id);
+const tx=s=>{const d=document.createElement('div');d.textContent=s;return d.innerHTML};
+const ICON={play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>',pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>'};
+const detail=$('archdetail'),say=$('tsay'),cnt=$('tcnt'),scrub=$('tscrub'),play=$('tplay'),prev=$('tprev'),next=$('tnext'),player=$('player'),ex=$('texpand');
+const HINT='<p class="mute">Select any box to see what is inside it.</p>';
+let k=0,view='main',full=false,timer=null;
+const g=()=>full?'main':'simple';
+const setHash=h=>history.replaceState(null,'',h?'#'+h:location.pathname+location.search);
+const boxFor=id=>document.querySelector(`.box[data-d="${g()}"][data-id="${full?id:L[id]}"]`);
+function show(btn,quiet){
+ const did=btn.dataset.d,id=btn.dataset.id,info=D.boxes[did][id];
+ document.querySelectorAll('.box').forEach(b=>b.setAttribute('aria-pressed',b===btn?'true':'false'));
+ const steps=did==='host'?[]:T.steps.map((s,i)=>(did==='main'?s[0]:L[s[0]])===id?i+1:0).filter(Boolean);
+ detail.innerHTML=`<h4>${tx(info[0])}</h4><p class="mute">${tx(info[1])}</p>`+(info[2].length?`<ul>${info[2].map(x=>`<li>${tx(x)}</li>`).join('')}</ul>`:'')+(steps.length?`<p class="mute" style="margin-top:8px">Step ${steps.join(', ')} of the traced path.</p>`:'');
+ if(!quiet)setHash(did==='host'?'hosting/'+id:did==='main'?'arch/'+id:'arch');
+}
+document.querySelectorAll('.box').forEach(b=>b.addEventListener('click',()=>show(b)));
+function paint(){
+ document.querySelectorAll('.box[data-d="main"],.box[data-d="simple"]').forEach(b=>{b.classList.remove('on','done');b.querySelector('.st')?.remove()});
+ scrub.value=k;scrub.style.setProperty('--fill',(k/N*100)+'%');
+ prev.disabled=k<=0;next.disabled=k>=N;
+ if(k===0){say.innerHTML=`<strong>${tx(T.name)}.</strong> Press play, or drag the slider, to follow it through the system.`;cnt.textContent=N+' steps';scrub.setAttribute('aria-valuetext','Start, before step 1');return}
+ T.steps.slice(0,k).forEach((s,i)=>{const b=boxFor(s[0]);b.classList.add('done');let st=b.querySelector('.st');if(!st){st=document.createElement('span');st.className='st';st.setAttribute('aria-hidden','true');b.appendChild(st)}st.textContent=st.textContent?st.textContent+', '+(i+1):String(i+1)});
+ const cur=boxFor(T.steps[k-1][0]);cur.classList.remove('done');cur.classList.add('on');
+ say.textContent=T.steps[k-1][1];cnt.textContent=`Step ${k} of ${N}`;
+ scrub.setAttribute('aria-valuetext',`Step ${k} of ${N}: ${T.steps[k-1][1]}`);
+ const r=cur.getBoundingClientRect(),pb=player.getBoundingClientRect().height;
+ if(r.top<70||r.bottom>innerHeight-pb-12)window.scrollBy({top:r.top-(innerHeight-pb)/2+r.height/2,behavior:reduce?'auto':'smooth'});
+}
+function stop(){clearInterval(timer);timer=null;play.innerHTML=ICON.play;play.setAttribute('aria-label','Play trace')}
+function start(){if(view!=='main')setView('main');if(k>=N)k=0;k++;paint();play.innerHTML=ICON.pause;play.setAttribute('aria-label','Pause trace');
+ timer=setInterval(()=>{if(k>=N){stop();return}k++;paint();if(k>=N)stop()},2800)}
+play.addEventListener('click',()=>timer?stop():start());
+prev.addEventListener('click',()=>{stop();if(k>0){k--;paint()}});
+next.addEventListener('click',()=>{stop();if(k<N){k++;paint()}});
+scrub.addEventListener('input',()=>{stop();k=+scrub.value;paint()});
+function grids(){$('simple').hidden=!(view==='main'&&!full);$('main').hidden=!(view==='main'&&full);const h=$('host');if(h)h.hidden=view!=='host';player.hidden=view!=='main';ex.hidden=view!=='main'}
+function setFull(f,quiet){full=f;ex.setAttribute('aria-expanded',f?'true':'false');ex.setAttribute('aria-controls',f?'main':'simple');ex.textContent=f?'Show the simple view':ex.dataset.more;grids();detail.innerHTML=HINT;document.querySelectorAll('.box').forEach(b=>b.setAttribute('aria-pressed','false'));paint();if(!quiet)setHash(f?'arch/all':'arch')}
+ex.dataset.more=ex.textContent;
+ex.addEventListener('click',()=>setFull(!full));
+function setView(v,quiet){
+ view=v;document.querySelectorAll('.views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v?'true':'false'));
+ grids();
+ if(v==='host'){stop();detail.innerHTML=`<p class="mute">${tx(D.hostnote)} Select any box to see what is inside it.</p>`}else detail.innerHTML=HINT;
+ document.querySelectorAll('.box').forEach(b=>b.setAttribute('aria-pressed','false'));
+ if(!quiet)setHash(v==='host'?'hosting':'arch');
+}
+document.querySelectorAll('.views button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.v)));
+paint();
+function fromHash(){
+ const m=location.hash.slice(1).split('/');
+ if(m[0]==='hosting'&&$('host')){setView('host',true);if(m[1]){const b=document.querySelector(`.box[data-d="host"][data-id="${CSS.escape(m[1])}"]`);if(b)show(b,true)}}
+ else if(m[0]==='arch'){setView('main',true);
+  if(m[1]&&/^step-\d+$/.test(m[1])){k=Math.min(N,+m[1].slice(5));paint()}
+  else if(m[1]==='all')setFull(true,true);
+  else if(m[1]){const b=document.querySelector(`.box[data-d="main"][data-id="${CSS.escape(m[1])}"]`);if(b){setFull(true,true);show(b,true)}}}
+ else return;
+ $('arch-sec')?.scrollIntoView({block:'start'});
+}
+fromHash();addEventListener('hashchange',fromHash);
+}
+}
+</script>
+</body></html>
