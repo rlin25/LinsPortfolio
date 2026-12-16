@@ -28,6 +28,8 @@ body=f'''<main><section class="band mapsec"><div class="wrap">
 .maptools button.btn,.mapzoom button.btn{{font:inherit;font-weight:600;cursor:pointer}}
 .mapzoom{{position:sticky;top:64px;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:18px;padding:8px 0;background:var(--bg)}}
 .mapzoom #zout,.mapzoom #zin{{min-width:46px;justify-content:center;font-size:22px;padding:0}}
+.smtip{{position:fixed;z-index:20;max-width:340px;padding:12px 14px;background:var(--nbg);color:var(--ink);border:1.5px solid var(--a);border-radius:2px;box-shadow:0 6px 20px rgba(0,0,0,.14);font-size:15px;line-height:1.45;pointer-events:none}}
+.smtip b{{display:block;font-size:16px}}.smtip p{{margin:4px 0 0}}.smtip ul{{margin:6px 0 0;padding-left:18px;color:var(--mute)}}.smtip .hint{{margin-top:6px;color:var(--mute);font-size:14px}}
 .mapzoom output{{min-width:4.5ch;text-align:center;font-weight:600;font-size:16px}}
 .mapsec .sysstamp{{margin-top:14px}}
 @media print{{@page{{size:landscape;margin:8mm}}.bar,.crumb,.maptools,.mapzoom,.maphint,.mapsec .sysstamp,footer,.lead{{display:none!important}}.mapsec{{padding:0!important}}.mapsec h1{{font-size:28px}}.mapscroll{{overflow:visible;max-height:none;border:0}}.mapscroll .smap{{width:100%}}.sxlegend li{{color:#16222a}}}}
@@ -47,6 +49,14 @@ window.addEventListener('pointermove',function(e){{if(!d)return;var dx=e.clientX
 window.addEventListener('pointerup',function(){{d=null;setTimeout(function(){{s.classList.remove('drag')}},0)}});
 s.addEventListener('click',function(e){{if(moved){{e.preventDefault();e.stopPropagation();moved=false}}}},true);
 m.addEventListener('dragstart',function(e){{e.preventDefault()}});
+m.querySelectorAll('path.e title').forEach(function(t){{t.parentNode.dataset.t=t.textContent;t.remove()}});
+var T={sm.tipdata()},tip=document.createElement('div');tip.className='smtip';tip.hidden=true;tip.setAttribute('role','tooltip');document.body.appendChild(tip);
+function esc(x){{return String(x).replace(/[&<>"]/g,function(c){{return {{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}}[c]}})}}
+function place(x,y){{var w=tip.offsetWidth,h=tip.offsetHeight,X=x+16,Y=y+16;if(X+w>innerWidth-8)X=x-w-16;if(Y+h>innerHeight-8)Y=y-h-16;tip.style.left=Math.max(8,X)+'px';tip.style.top=Math.max(8,Y)+'px';}}
+function show(el,x,y){{if(d&&moved)return;var a=el.closest('a.nd'),p=el.closest('path.e'),h='';if(a){{var t=T[a.dataset.id];h='<b>'+esc(t[0])+'</b><p>'+esc(t[1])+'</p>'+(t[2].length?'<ul>'+t[2].map(function(l){{return '<li>'+esc(l)+'</li>'}}).join('')+'</ul>':'')+'<p class="hint">Select to open it in the explorer.</p>';}}else if(p){{h='<p>'+esc(p.dataset.t||'')+'</p>';}}else{{tip.hidden=true;return}}tip.innerHTML=h;tip.hidden=false;place(x,y);}}
+m.addEventListener('mousemove',function(e){{show(e.target,e.clientX,e.clientY)}});m.addEventListener('mouseleave',function(){{tip.hidden=true}});s.addEventListener('scroll',function(){{tip.hidden=true}});
+m.querySelectorAll('a.nd').forEach(function(a){{a.addEventListener('focus',function(){{var r=a.getBoundingClientRect();show(a,r.left,r.bottom-8)}});a.addEventListener('blur',function(){{tip.hidden=true}});}});
+document.addEventListener('keydown',function(e){{if(e.key=='Escape')tip.hidden=true}});
 var pts={{}},pd0=0,pz=1;s.addEventListener('touchstart',function(e){{if(e.touches.length==2){{pd0=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);pz=z}}}},{{passive:true}});
 s.addEventListener('touchmove',function(e){{if(e.touches.length==2&&pd0){{e.preventDefault();var a=e.touches[0],b=e.touches[1],r=s.getBoundingClientRect();set(pz*Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)/pd0,(a.clientX+b.clientX)/2-r.left,(a.clientY+b.clientY)/2-r.top)}}}},{{passive:false}});
 s.addEventListener('touchend',function(e){{if(e.touches.length<2)pd0=0}});

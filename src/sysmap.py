@@ -5,7 +5,7 @@ import sysdata as S
 
 E = lambda s: html.escape(str(s), quote=True)
 W, H = 2400, 1260
-NW = 210
+NW = 220
 
 # zones: (title, x0, y0, x1, y1, kind)
 ZONES = [
@@ -52,7 +52,7 @@ def svg():
     N = {n[0]: n for n in S.N}
     box = {}
     for i, (x, y) in P.items():
-        sl = _wrap(N[i][4][0].upper() + N[i][4][1:], 26)
+        sl = _wrap(N[i][4][0].upper() + N[i][4][1:], 23)
         h = 34 + 18 * len(sl)
         box[i] = (x - NW / 2, y - h / 2, NW, h, sl)
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" class="smap" role="img" aria-labelledby="smt">',
@@ -91,7 +91,7 @@ def svg():
         o.append(f'<path class="e {fam}" d="M{x1:.1f},{y1:.1f} C{c1[0]:.1f},{c1[1]:.1f} {c2[0]:.1f},{c2[1]:.1f} {x2:.1f},{y2:.1f}" marker-end="url(#sm-{fam})"><title>{E(ttl)}</title></path>')
     o.append('</g>' + zl + '<g class="nodes">')
     for i, (x, y, w, h, sl) in box.items():
-        o.append(f'<a href="sophiesworld.html#system/{i}" class="nd"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="2"/>'
+        o.append(f'<a href="sophiesworld.html#system/{i}" class="nd" data-id="{i}"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="2"/>'
                  f'<text x="{x+12}" y="{y+23}" class="nm">{E(N[i][3])}</text>'
                  + ''.join(f'<text x="{x+12}" y="{y+42+18*j}" class="sh">{E(s)}</text>' for j, s in enumerate(sl)) + '</a>')
     o.append('</g></svg>')
@@ -135,3 +135,8 @@ def standalone():
     s = s.replace('</svg>', '<g>' + ''.join(leg) + '</g></svg>')
     head = f'<?xml version="1.0" encoding="UTF-8"?>\n'
     return head + s.replace('<defs>', f'<style>{css} .smap{{background:#fff}}</style><rect width="100%" height="100%" fill="#fff"/><defs>', 1)
+
+
+def tipdata():
+    import json
+    return json.dumps({n[0]: [n[3], n[4][0].upper() + n[4][1:], list(n[5])] for n in S.N}, ensure_ascii=False).replace('</', '<\\/')
