@@ -4,12 +4,14 @@ _B=_p.join(_p.dirname(_p.abspath(__file__)),'build.py')
 ns={'__file__':_B}; exec(compile(open(_B).read(),_B,'exec'),ns)
 E=ns['E']; out=ns['out']; AD=ns['AD']; ab=ns['archblock']
 a=AD['sophiesworld']
+import sys as _s; _s.path.insert(0,_p.dirname(_p.abspath(__file__))); import sysgraph as sg
 body=f'''<main><section class="band archsec" id="arch-sec"><div class="wrap">
 <p class="crumb"><a href="index.html#sophiesworld">← Back to Sophie's World</a></p>
 <span class="chip">In progress · version 2 is in verification and not yet running</span><h1 style="margin-bottom:14px">How Sophie's World works</h1>{ns['pbr'](["An AI meant to persist for months needs privacy and safety that nobody can quietly switch off.","A runtime that holds no keys. Every outside capability is a separate program, and a gated build harness keeps code honest against its specs.","About 200,000 lines of Python, roughly 160,000 of them tests, plus a two-day soak harness with scheduled faults. Version 2 is in verification, not yet running."])}
 {ab.block(a,show_heading=False)}
+<style>{sg.CSS}</style>{sg.block()}
 </div></section><section class="band" id="sophiesworld"><div class="wrap"><h2>Three ideas that hold it together</h2><div style="max-width:76ch">{ns['SOPHIE_P2']}</div>{ns['STAGES']}</div></section></main>'''
-open(f'{out}/sophiesworld.html','w').write(ns['head']("Sophie's World architecture, Richard Lin",a['intro'],"Architecture page for Sophie's World in an AI engineer's portfolio: a simple layered diagram on a faint teal grid that expands to every component, a media-style playback bar, and a planned AWS hosting view.")+ns['nav']('home')+body+ns['footer']+ns['script'])
+open(f'{out}/sophiesworld.html','w').write(ns['head']("Sophie's World architecture, Richard Lin",a['intro'],"Architecture page for Sophie's World in an AI engineer's portfolio: a simple layered diagram on a faint teal grid that expands to every component, a media-style playback bar, and a planned AWS hosting view.")+ns['nav']('home')+body+ns['footer']+ns['script']+sg.SCRIPT)
 # Frizzle's Rubric: its own page, reachable directly only
 a=AD['frizzle']
 body=f'''<main><section class="band archsec" id="arch-sec"><div class="wrap">
