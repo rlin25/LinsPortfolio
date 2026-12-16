@@ -2,6 +2,7 @@
 # One part at a time: what feeds it on the left, the part in the middle, what it reaches on the right.
 import json, html
 import sysdata as S
+import archblock as ab
 
 E = lambda s: html.escape(str(s), quote=True)
 
@@ -12,17 +13,11 @@ CSS = '''
 .sys{margin:18px 0 0;scroll-margin-top:84px}
 .sys[hidden]{display:none}
 .sys h2{margin:0 0 6px}
-.sxtours{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 0}
+.sxp{margin-top:16px;border:1px solid var(--line);border-top:1.5px solid var(--a)}
+.sxtours{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .sxtours .lbl{font-size:15px;color:var(--mute);margin-right:4px}
-.sxbtn{font:600 15px/1.2 Inter,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:1.5px solid var(--a);border-radius:2px;background:var(--nbg);color:var(--a);cursor:pointer;text-align:left}
+.sxbtn{font:600 15px/1.2 Inter,system-ui,sans-serif;min-height:40px;padding:6px 12px;border:1.5px solid var(--a);border-radius:2px;background:var(--nbg);color:var(--a);cursor:pointer;text-align:left}
 .sxbtn[aria-pressed=true]{background:var(--a);color:var(--aink)}
-.sxbtn:disabled{color:var(--mute);border-color:var(--line);cursor:default}
-.sxplayer{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:12px 0 0;padding:12px 16px;border:1px solid var(--line);border-left:3px solid var(--a);background:var(--soft)}
-.sxplayer[hidden]{display:none}
-.sxplayer .ctl{display:flex;gap:6px}
-.sxplayer .ctl .sxbtn{min-width:44px;padding:0 12px;text-align:center}
-.sxplayer .cnt{font-weight:600;font-size:15px}
-.sxplayer .say{flex:1 1 100%;margin:0;font-size:17px}
 .sxwrap{display:grid;grid-template-columns:260px minmax(0,1fr);gap:20px;margin:16px 0 0;align-items:start}
 .sxparts{border:1px solid var(--line);border-radius:2px;background:var(--nbg)}
 .sxparts summary{font:600 16px Inter,system-ui,sans-serif;padding:12px 14px;cursor:pointer;min-height:44px;box-sizing:border-box}
@@ -58,7 +53,7 @@ CSS = '''
 @media(min-width:900px){.sxparts{max-height:min(78vh,700px);overflow:auto;position:sticky;top:76px}.sxparts summary{pointer-events:none;list-style:none}.sxparts summary::-webkit-details-marker{display:none}}
 @media(max-width:1100px){.sxego{gap:16px 48px}}
 @media(max-width:899px){.sxwrap{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:759px){.sxego{grid-template-columns:minmax(0,1fr);gap:18px}.sxego .sxc{order:-1}.sxlines{display:none}}
+@media(max-width:759px){.sxtours{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.sxtours .sxbtn{white-space:nowrap;flex:none}.sxtours .lbl{display:none}.sxview{scroll-margin-top:84px}.sxego{grid-template-columns:minmax(0,1fr);gap:18px}.sxego .sxc{order:-1}.sxlines{display:none}}
 '''
 
 
@@ -88,12 +83,16 @@ def block():
     return f'''<p class="sysopen"><button type="button" class="expand" id="sysopen" aria-expanded="false" aria-controls="sys">Explore the full system ({n} parts)</button></p>
 <section class="sys" id="sys" hidden aria-labelledby="sysh">
 <h2 id="sysh">The full system, one part at a time</h2>
-<p class="src">{n} parts and {m} connections, curated by hand from the private repository {E(S.STAMP)}. Pick a part to see what feeds it and what it reaches, or take a short tour.</p>
-<div class="sxtours" role="group" aria-label="Tours"><span class="lbl">Tours:</span>{tours}</div>
-<div class="sxplayer" id="sxplayer" hidden><div class="ctl"><button type="button" class="sxbtn" id="sxprev" aria-label="Previous step">&#9664;&#xFE0E;</button><button type="button" class="sxbtn" id="sxplay" aria-label="Play">&#9654;&#xFE0E;</button><button type="button" class="sxbtn" id="sxnext" aria-label="Next step">&#9654;&#xFE0E;&#9654;&#xFE0E;</button></div><span class="cnt" id="sxcnt"></span><button type="button" class="sxbtn" id="sxend">End tour</button><p class="say" id="sxsay" aria-live="polite"></p></div>
+<p class="src">{n} parts and {m} connections, curated by hand from the private repository {E(S.STAMP)}. Pick a part to see what feeds it and what it reaches, or play a tour from the bar at the bottom.</p>
 <div class="sxwrap">{_parts()}
 <div class="sxview" id="sxview"><svg class="sxlines" id="sxlines" aria-hidden="true"></svg><div class="sxego" id="sxego" aria-live="polite"></div>{_legend()}</div></div>
 <p class="sysstamp">Plain names are used throughout; no file names, hosts or account details are shown. Version 2 is in verification and not yet running, so this is the design as built in the repository, {E(S.STAMP)}.</p>
+<div class="player sxp" id="sxplayer" role="group" aria-label="Tour player">
+<div class="sxtours" role="group" aria-label="Tours"><span class="lbl">Tour:</span>{tours}</div>
+<div class="ctl"><button type="button" id="sxprev" aria-label="Previous step">{ab.ICON["prev"]}</button><button type="button" class="pp" id="sxplay" aria-label="Play tour">{ab.ICON["play"]}</button><button type="button" id="sxnext" aria-label="Next step">{ab.ICON["next"]}</button></div>
+<div class="scrub"><div class="ticks" id="sxticks" aria-hidden="true"></div><input type="range" id="sxscrub" min="0" max="1" step="1" value="0" aria-label="Tour step"></div>
+<span class="cnt" id="sxcnt"></span>
+<p class="say" id="sxsay" aria-live="polite"></p></div>
 <script type="application/json" id="sysdata">{json.dumps(data).replace("</", "<\\/")}</script>
 </section>'''
 
@@ -122,26 +121,32 @@ function lines(){svg.textContent='';if(getComputedStyle(svg).display==='none')re
   let x1,y1,x2,y2;if(s==='in'){x1=r.right-V.left;y1=r.top+r.height/2-V.top;x2=C.left-V.left-2;y2=cy}else{x1=C.right-V.left;y1=cy;x2=r.left-V.left-2;y2=r.top+r.height/2-V.top}
   const dx=(x2-x1)*.5,p=document.createElementNS(NS,'path');p.setAttribute('d',`M${x1},${y1} C${x1+dx},${y1} ${x2-dx},${y2} ${x2},${y2}`);p.setAttribute('class',b.dataset.k);p.setAttribute('marker-end',`url(#sxm-${b.dataset.k})`);svg.appendChild(p)})}}
 function go(id,hash){if(!N[id])return;render(id);if(hash)history.replaceState(null,'','#system/'+id)}
-function paintTour(){const T=D.tours[tour],s=T[1][step];go(s[0]);$('sxcnt').textContent=`${T[0]}: step ${step+1} of ${T[1].length}`;$('sxsay').textContent=s[1];
- $('sxprev').disabled=step===0;$('sxnext').disabled=step===T[1].length-1;history.replaceState(null,'',`#system/tour-${tour+1}/step-${step+1}`)}
-function stop(){clearInterval(timer);timer=null;$('sxplay').innerHTML='&#9654;&#xFE0E;';$('sxplay').setAttribute('aria-label','Play')}
-function startTour(i,s){tour=i;step=s||0;$('sxplayer').hidden=false;document.querySelectorAll('[data-tour]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.tour===i));paintTour()}
-function endTour(){if(tour<0)return;stop();tour=-1;$('sxplayer').hidden=true;document.querySelectorAll('[data-tour]').forEach(b=>b.setAttribute('aria-pressed','false'))}
-document.querySelectorAll('[data-tour]').forEach(b=>b.addEventListener('click',()=>{stop();+b.dataset.tour===tour?endTour():startTour(+b.dataset.tour)}));
-$('sxprev').addEventListener('click',()=>{stop();if(step>0){step--;paintTour()}});
-$('sxnext').addEventListener('click',()=>{stop();if(step<D.tours[tour][1].length-1){step++;paintTour()}});
-$('sxend').addEventListener('click',()=>{endTour();history.replaceState(null,'','#system/'+cur)});
-$('sxplay').addEventListener('click',()=>{if(timer){stop();return}
- if(step>=D.tours[tour][1].length-1){step=0;paintTour()}
- $('sxplay').innerHTML='&#10074;&#10074;';$('sxplay').setAttribute('aria-label','Pause');
- timer=setInterval(()=>{if(step<D.tours[tour][1].length-1){step++;paintTour()}else stop()},5000)});
+const scrub=$('sxscrub'),play=$('sxplay'),prev=$('sxprev'),next=$('sxnext'),ICP=play.innerHTML,ICS='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>';
+tour=0;step=0;
+function paintTour(drive){const T=D.tours[tour],n=T[1].length;scrub.max=n;scrub.value=step;scrub.style.setProperty('--fill',(step/n*100)+'%');
+ $('sxticks').innerHTML=T[1].map((_,i)=>`<i style="left:${(i+1)/n*100}%"></i>`).join('');
+ document.querySelectorAll('[data-tour]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.tour===tour));
+ prev.disabled=step===0;next.disabled=step===n;
+ if(step===0){$('sxsay').innerHTML=`<strong>${tx(T[0])}.</strong> Press play, or drag the slider, to follow it part by part.`;$('sxcnt').textContent=n+' steps';scrub.setAttribute('aria-valuetext','Start, before step 1');return}
+ const s=T[1][step-1];$('sxsay').innerHTML=`<strong>${tx(N[s[0]].label)}.</strong> ${tx(s[1])}`;$('sxcnt').textContent=`Step ${step} of ${n}`;scrub.setAttribute('aria-valuetext',`Step ${step} of ${n}: ${s[1]}`);
+ if(drive!==false){go(s[0]);if(innerWidth<760)view.scrollIntoView({block:'start'});history.replaceState(null,'',`#system/tour-${tour+1}/step-${step}`)}}
+function stop(){clearInterval(timer);timer=null;play.innerHTML=ICP;play.setAttribute('aria-label','Play tour')}
+function startTour(i,s){stop();tour=i;step=s||0;paintTour()}
+function endTour(){stop();if(step){step=0;paintTour(false)}}
+document.querySelectorAll('[data-tour]').forEach(b=>b.addEventListener('click',()=>startTour(+b.dataset.tour,0)));
+prev.addEventListener('click',()=>{stop();if(step>0){step--;paintTour()}});
+next.addEventListener('click',()=>{stop();if(step<D.tours[tour][1].length){step++;paintTour()}});
+scrub.addEventListener('input',()=>{stop();step=+scrub.value;paintTour()});
+play.addEventListener('click',()=>{if(timer){stop();return}const n=D.tours[tour][1].length;if(step>=n)step=0;step++;paintTour();
+ play.innerHTML=ICS;play.setAttribute('aria-label','Pause tour');
+ timer=setInterval(()=>{if(step<n){step++;paintTour()}if(step>=n)stop()},5000)});
 document.querySelectorAll('#sxparts [data-id]').forEach(b=>b.addEventListener('click',()=>{endTour();go(b.dataset.id,true);if(innerWidth<900){$('sxparts').open=false;view.scrollIntoView({block:'start'})}}));
-let shown=false;function show(v){sec.hidden=!v;open.setAttribute('aria-expanded',v);open.textContent=v?'Hide the full system':`Explore the full system (${D.nodes.length} parts)`;if(v){if(innerWidth<900)$('sxparts').open=false;if(!shown){shown=true;render(cur)}else lines()}}
+let shown=false;function show(v){if(!shown)paintTour(false);sec.hidden=!v;open.setAttribute('aria-expanded',v);open.textContent=v?'Hide the full system':`Explore the full system (${D.nodes.length} parts)`;if(v){if(innerWidth<900)$('sxparts').open=false;if(!shown){shown=true;render(cur)}else lines()}}
 open.addEventListener('click',()=>{const v=sec.hidden;show(v);history.replaceState(null,'',v?'#system':'#arch');if(v)sec.scrollIntoView({block:'start'})});
 let rt;addEventListener('resize',()=>{if(sec.hidden)return;clearTimeout(rt);rt=setTimeout(lines,100)});
 document.fonts&&document.fonts.ready.then(()=>{if(!sec.hidden)lines()});
 function fromHash(){const m=location.hash.slice(1).split('/');if(m[0]!=='system')return;show(true);
- const t=/^tour-(\d+)$/.exec(m[1]||'');if(t&&D.tours[+t[1]-1]){const st=/^step-(\d+)$/.exec(m[2]||'');startTour(+t[1]-1,st?Math.min(+st[1],D.tours[+t[1]-1][1].length)-1:0)}
+ const t=/^tour-(\d+)$/.exec(m[1]||'');if(t&&D.tours[+t[1]-1]){const st=/^step-(\d+)$/.exec(m[2]||'');startTour(+t[1]-1,st?Math.min(+st[1],D.tours[+t[1]-1][1].length):1)}
  else if(m[1]&&N[m[1]]){endTour();go(m[1])}
  sec.scrollIntoView({block:'start'})}
 fromHash();addEventListener('hashchange',fromHash);
