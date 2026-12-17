@@ -160,7 +160,7 @@ k_=sophie.rindex('</div></section>'); sophie=sophie[:k_]+'<p style="margin:28px 
 contact=cut('<section class="band" id="contact">')
 proof='''<section class="band" style="padding-block:0" aria-label="Key figures"><div class="wrap"><div class="proofs">
 <a href="delphi.html"><b>761 tests</b><span>run in CI on every change</span><em>Delphi's Vision</em></a>
-<a href="https://richardslin.com/delphisvision"><b>Live</b><span>public sandbox, open to anyone</span><em>Delphi's Vision</em></a>
+<a href="sophiesworld.html#system"><b>34 parts</b><span>mapped in an interactive system explorer</span><em>Sophie's World</em></a>
 <a href="huginn.html"><b>6</b><span>real FINRA and SEC documents behind every call</span><em>Huginn's Message</em></a>
 <a href="lokiswand.html"><b>5 of 5</b><span>failure paths send a Slack alert</span><em>Loki's Wand</em></a>
 </div></div></section>'''
